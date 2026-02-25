@@ -1,0 +1,46 @@
+# ========================
+# Système
+# ========================
+.DS_Store
+Thumbs.db
+
+# ========================
+# IDE
+# ========================
+.vscode/
+.idea/
+
+# ========================
+# Logs
+# ========================
+*.log
+
+# ========================
+# Environnement
+# ========================
+.env
+
+# ========================
+# Configuration sensible
+# ========================
+wp-config.php
+
+# ========================
+# Uploads (jamais en git)
+# ========================
+wp-content/uploads/
+
+# ========================
+# Cache
+# ========================
+wp-content/cache/
+
+# ========================
+# Plugins (garder seulement les customs)
+# ========================
+!wp-content/plugins/mon-plugin/
+
+# ========================
+# Themes (garder seulement ton thème)
+# ========================
+!wp-content/themes/mon-theme/

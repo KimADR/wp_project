@@ -1,0 +1,67 @@
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-family: sans-serif;
+    margin-bottom: 1em;
+}
+
+.formation-table .has-fixed-layout td:nth-child(3){
+	width: 420px
+}
+.formation-table .has-fixed-layout td:first-child {
+	width: 200px
+}
+.formation-table .has-fixed-layout td:nth-child(6),
+.formation-table .has-fixed-layout td:last-child {
+	width: 140px
+}
+
+th {
+    background-color: #f2f2f2;
+    color: #333;
+    font-weight: bold;
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+td {
+    padding: 10px 15px; /* Espacement intérieur */
+    border-bottom: 1px solid #eee; /* Une bordure très légère en bas des cellules */
+}
+
+/* Style pour les lignes paires (optionnel, pour une meilleure lisibilité) */
+tbody tr:nth-child(even) {
+    background-color: #f9f9f9; /* Un fond très légèrement grisé pour les lignes paires */
+}
+
+/* Style au survol des lignes (optionnel, pour l'interactivité) */
+tbody tr:hover {
+    background-color: #e9e9e9; /* Change légèrement la couleur de fond au survol */
+}
+
+/* Supprimer la bordure de la dernière ligne pour un look plus propre */
+tbody tr:last-child td {
+    border-bottom: none;
+}
+.has-text-align-center {
+	text-align: center
+}
+.custom-card {
+	padding: 40px;
+}
+
+.excerpt {
+	margin-top:30px;
+	position: relative
+}
+
+.excerpt p {
+	color: white
+}
+.wp-block-buttons {
+	margin: 6px 0
+}
+.wp-block-button__link {
+	display: inline-block
+}
