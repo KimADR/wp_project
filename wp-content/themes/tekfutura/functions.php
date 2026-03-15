@@ -97,3 +97,225 @@
 
 	// require_once('inc/custom_theme_options.php');
 	require_once('inc/custom_menu_walker.php');
+/*add_action('show_user_profile', 'add_course_access_multi_checkbox');
+add_action('edit_user_profile', 'add_course_access_multi_checkbox');
+
+function add_course_access_multi_checkbox($user) {
+    // Options définies manuellement (copiées depuis UM)
+    $options = [
+        'electricite' => 'Électricité',
+        'plomberie'   => 'Plomberie',
+        'chauffage'   => 'Chauffage'
+    ];
+
+    // Récupère les valeurs actuelles (tableau ou chaîne séparée par des virgules)
+    $current_values = get_user_meta($user->ID, 'course_access', true);
+    if (!is_array($current_values)) {
+        $current_values = $current_values ? explode(',', $current_values) : [];
+    }
+
+    echo '<h3>Accès aux cours</h3><table class="form-table"><tr><th>Choix du cours</th><td>';
+
+    foreach ($options as $value => $label) {
+        $checked = in_array($value, $current_values) ? 'checked' : '';
+        echo '<label style="display:block;margin-bottom:3px;">';
+        echo '<input type="checkbox" name="course_access[]" value="'.esc_attr($value).'" '.$checked.' /> ';
+        echo esc_html($label);
+        echo '</label>';
+    }
+
+    echo '</td></tr></table>';
+}
+
+add_action('personal_options_update', 'save_course_access_multi_checkbox');
+add_action('edit_user_profile_update', 'save_course_access_multi_checkbox');
+
+function save_course_access_multi_checkbox($user_id) {
+    if (!current_user_can('edit_user', $user_id)) return false;
+
+    if (isset($_POST['course_access']) && is_array($_POST['course_access'])) {
+        // Convertit en chaîne séparée par des virgules pour UM
+        $value = implode(',', array_map('sanitize_text_field', $_POST['course_access']));
+    } else {
+        $value = '';
+    }
+    update_user_meta($user_id, 'course_access', $value);
+}*/
+
+/*function init_course_category_meta(){
+
+    $categories = get_terms([
+        'taxonomy' => 'course_category',
+        'hide_empty' => false
+    ]);
+
+    foreach($categories as $cat){
+
+        if(!get_term_meta($cat->term_id,'total_courses',true)){
+            update_term_meta($cat->term_id,'total_courses',0);
+        }
+
+        if(!get_term_meta($cat->term_id,'total_hours',true)){
+            update_term_meta($cat->term_id,'total_hours',0);
+        }
+
+        if(!get_term_meta($cat->term_id,'total_lessons',true)){
+            update_term_meta($cat->term_id,'total_lessons',0);
+        }
+
+    }
+
+}
+
+add_action('admin_init','init_course_category_meta');*/
+
+add_action('course_category_add_form_fields','course_category_stats_fields');
+
+function course_category_stats_fields(){
+    ?>
+
+    <div class="form-field">
+        <label>Total Courses</label>
+        <input type="number" name="total_courses">
+    </div>
+
+    <div class="form-field">
+        <label>Total Hours</label>
+        <input type="number" name="total_hours">
+    </div>
+
+    <div class="form-field">
+        <label>Total Lessons</label>
+        <input type="number" name="total_lessons">
+    </div>
+
+    <?php
+}
+
+add_action('created_course_category','save_course_category_stats');
+
+function save_course_category_stats($term_id){
+
+    if(isset($_POST['total_courses'])){
+        update_term_meta($term_id,'total_courses',$_POST['total_courses']);
+    }
+
+    if(isset($_POST['total_hours'])){
+        update_term_meta($term_id,'total_hours',$_POST['total_hours']);
+    }
+
+    if(isset($_POST['total_lessons'])){
+        update_term_meta($term_id,'total_lessons',$_POST['total_lessons']);
+    }
+
+}
+
+add_action('course_category_edit_form_fields', 'edit_course_category_stats');
+
+function edit_course_category_stats($term){
+
+    $total_courses = get_term_meta($term->term_id,'total_courses',true);
+    $total_hours = get_term_meta($term->term_id,'total_hours',true);
+    $total_lessons = get_term_meta($term->term_id,'total_lessons',true);
+    ?>
+
+    <tr class="form-field">
+        <th scope="row">
+            <label>Total Courses</label>
+        </th>
+        <td>
+            <input type="number" name="total_courses" value="<?php echo esc_attr($total_courses); ?>">
+            <p class="description">Nombre total de cours</p>
+        </td>
+    </tr>
+
+    <tr class="form-field">
+        <th scope="row">
+            <label>Total Hours</label>
+        </th>
+        <td>
+            <input type="number" name="total_hours" value="<?php echo esc_attr($total_hours); ?>">
+            <p class="description">Nombre total d'heures</p>
+        </td>
+    </tr>
+
+    <tr class="form-field">
+        <th scope="row">
+            <label>Total Lessons</label>
+        </th>
+        <td>
+            <input type="number" name="total_lessons" value="<?php echo esc_attr($total_lessons); ?>">
+            <p class="description">Nombre total de leçons</p>
+        </td>
+    </tr>
+
+    <?php
+}
+
+add_action('edited_course_category','update_course_category_stats');
+
+function update_course_category_stats($term_id){
+
+    if(isset($_POST['total_courses'])){
+        update_term_meta($term_id,'total_courses',intval($_POST['total_courses']));
+    }
+
+    if(isset($_POST['total_hours'])){
+        update_term_meta($term_id,'total_hours',intval($_POST['total_hours']));
+    }
+
+    if(isset($_POST['total_lessons'])){
+        update_term_meta($term_id,'total_lessons',intval($_POST['total_lessons']));
+    }
+
+}
+
+add_filter('learn-press/login-redirect', function($redirect, $user){
+
+    if (in_array('administrator', $user->roles)) {
+        return admin_url();
+    }
+
+    if (in_array('lp_teacher', $user->roles)) {
+        return site_url('/teacher-dashboard/');
+    }
+
+    return site_url('/categorie-parent/');
+
+}, 10, 2);
+
+function learnpress_breadcrumb_course() {
+    echo '<div class="breadcrumb">';
+
+    // Accueil
+    echo '<a href="' . home_url() . '">Accueil</a> » ';
+
+    // Catégorie du cours
+    $terms = get_the_terms(get_the_ID(), 'course_category');
+
+    if ($terms && !is_wp_error($terms)) {
+        $term = $terms[0];
+        echo '<a href="' . get_term_link($term) . '">' . $term->name . '</a> » ';
+    }
+
+    // Cours
+    echo '<span>' . get_the_title() . '</span>';
+
+    echo '</div>';
+}
+
+add_action('wp_head', function() {
+
+    if (!is_singular(array('lp_course','lp_lesson'))) return;
+
+    // ID du cours
+    $course_id = get_post_type() === 'lp_lesson' ? learn_press_get_course_id() : get_the_ID();
+    $terms = get_the_terms($course_id, 'course_category');
+    $category = ($terms && !is_wp_error($terms)) ? $terms[0] : null;
+
+    echo '<ul class="breadcrumb">';
+    echo '<li><a href="/categorie-parent/">Parcours</a></li>';
+    if ($category) echo '<li><a href="/bloc/?category='.$category->term_id.'">Bloc</a></li>';
+    echo '<li class="active">'.get_the_title($course_id).'</li>';
+    echo '</ul>';
+});
