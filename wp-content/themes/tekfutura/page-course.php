@@ -150,7 +150,7 @@ if ($query->have_posts()) {
 						<img src="<?= bloginfo('template_url'); ?>/img/time.svg" alt="Tekfutura"> <?= $matches_duration[0] ?>H
 					</div>
                     <div class="module">
-						<button class="btn-enroll-course" onclick="window.location.href='<?= $course_url ?>'">Suivre le module</button>
+						<button class="btn-enroll-course" onclick="window.location.href='<?= $course_url ?>'">Voir le module</button>
 					</div>
                 </div>
             </div>

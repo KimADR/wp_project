@@ -98,10 +98,11 @@ body.single-lp_course .lp-section-instructor,
 body.single-lp_course .lp-courses-related,
 body.single-lp_course .slogan-bar,
 body.single-lp_course .section-title,
-.button-enroll-course,
 .course-instructor-category,
 .lp-single-course-info-one,
-.course-curriculum-info__left
+.course-price
+.course-curriculum-info__left,
+.course-item-price
 {
 	display: none !important;
 }
