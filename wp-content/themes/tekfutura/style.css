@@ -167,3 +167,7 @@ iframe {
   font-weight: 600;
   pointer-events: none;
 }
+
+.home a:not([href]):not([tabindex]) {
+    color: #fff !important;
+}
