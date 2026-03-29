@@ -3,7 +3,8 @@
 Template Name: Parent Course
 */
 
-get_header('learnpress'); 
+get_header('learnpress');
+
 ?>
 <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -95,7 +96,13 @@ get_header('learnpress');
     </style>
 <?php
 $slug = $_GET["categorie"];
-
+setcookie(
+    'lp_last_module',
+    $slug,
+    time() + 3600 * 24 * 30, // 30 jours
+    COOKIEPATH,
+    COOKIE_DOMAIN
+);
 $category = get_term_by('slug', $slug, 'course_category');
 
 ?>

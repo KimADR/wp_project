@@ -105,29 +105,29 @@ $args = array(
         if (!empty($categories) && !is_wp_error($categories)) {
             foreach ($categories as $category) {
 			$link = get_term_link($category);
-            $thumbnail = 'thumbnail-categorie.png';
-            if ( $category->slug == 'electricite' )
-            {
-                $thumbnail = 'electricite.svg';
-            }
-                
-            if ( $category->slug == 'maintenance' )
-            {
-                $thumbnail = 'maintenance.svg';
-            }
 
-                $subarg = array(
-                    'taxonomy'   => 'course_category',
-                    'hide_empty' => false,
-                    'parent'     => $category->term_id
-                );
 
-                $sub_categories = get_terms($subarg);
-                $total_courses = get_term_meta($category->term_id, 'total_courses', true);
+            $subarg = array(
+                'taxonomy'   => 'course_category',
+                'hide_empty' => false,
+                'parent'     => $category->term_id
+            );
+
+            $sub_categories = get_terms($subarg);
+            $total_courses = get_term_meta($category->term_id, 'total_courses', true);
+
+            $thumbnail = get_field('categorie_image', 'course_category_' . $category->term_id);
+
+            if (!$thumbnail) {
+
+                $thumbnail_url = get_bloginfo('template_url') .'/img/thumbnail-categorie.png';
+            }else{
+                $thumbnail_url = $thumbnail["url"];
+            }
         ?>
         <div class="card">
             <span class="icon electric">
-                <a href="/bloc/?categorie_id=<?= $category->term_id ?>"><img src="<?= bloginfo('template_url'); ?>/img/<?= $thumbnail ?>" alt="Tekfutura"></a>
+                <a href="/bloc/?categorie_id=<?= $category->term_id ?>"><img src="<?= $thumbnail_url ?>" alt="Tekfutura"></a>
             </span>
             <h2 class="card-title"><a href="/bloc/?categorie_id=<?= $category->term_id ?>"><?= $category->name; ?></a></h2>
             <p class="card-desc"><?= esc_html($category->description); ?></p>

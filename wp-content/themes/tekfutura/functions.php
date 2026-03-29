@@ -305,7 +305,6 @@ function learnpress_breadcrumb_course() {
 }
 
 add_action('wp_head', function() {
-
     if (!is_singular(array('lp_course','lp_lesson'))) return;
 
     // ID du cours
@@ -313,10 +312,14 @@ add_action('wp_head', function() {
     $terms = get_the_terms($course_id, 'course_category');
     $category = ($terms && !is_wp_error($terms)) ? $terms[0] : null;
 
+    $idbloc = !empty($_COOKIE['lp_last_category']) ? $_COOKIE['lp_last_category'] : null;
+    $idmodule = !empty($_COOKIE['lp_last_module']) ? $_COOKIE['lp_last_module'] : null;
+
     echo '<ul class="breadcrumb">';
     echo '<li><a href="/categorie-parent/">Parcours</a></li>';
-    if ($category) echo '<li><a href="/bloc/?category='.$category->term_id.'">Blocs</a></li>';
-    if ($category) echo '<li><a href="/liste-cours/?categorie='.$category->slug.'">Modules</a></li>';
+    if ($idbloc) echo '<li><a href="/bloc/?category='.$idbloc.'">Blocs</a></li>';
+    if ($idmodule) echo '<li><a href="/liste-cours/?categorie='.$idmodule.'">Modules</a></li>';
     echo '<li class="active">'.get_the_title($course_id).'</li>';
     echo '</ul>';
 });
+

@@ -9,6 +9,14 @@ $args = array(
         'parent'     => intval($_GET["categorie_id"]),
         'hide_empty' => false
     );
+
+setcookie(
+    'lp_last_category',
+    $_GET["categorie_id"],
+    time() + 3600 * 24 * 30, // 30 jours
+    COOKIEPATH,
+    COOKIE_DOMAIN
+);
 ?>
 <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
