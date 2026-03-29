@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-02-25T11:47:44+03:00\n"
-"PO-Revision-Date: 2026-03-28 16:11+0000\n"
+"PO-Revision-Date: 2026-03-29 10:27+0000\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Domain: learnpress\n"
 "Language: fr_FR\n"
@@ -1032,7 +1032,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:85
 msgid "Assessment"
-msgstr ""
+msgstr "Certification"
 
 #: inc/admin/views/statistics/courses.php:52
 msgid "Assginments"
@@ -1097,12 +1097,12 @@ msgstr ""
 #: inc/custom-post-types/quiz.php:245
 #: inc/TemplateHooks/Course/FilterCourseTemplate.php:606
 msgid "Author"
-msgstr ""
+msgstr "Formateur"
 
 #: inc/class-lp-breadcrumb.php:364
 #, php-format
 msgid "Author: %s"
-msgstr ""
+msgstr "Formateur: %s"
 
 #: inc/jwt/includes/class-jwt-public.php:272
 msgid "Authorization header not found."
@@ -4153,15 +4153,15 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:99
 msgid "Downloadable Materials"
-msgstr ""
+msgstr "Support de cours"
 
 #: inc/admin/views/meta-boxes/fields/materials.php:56
 msgid "Downloadable Materials is not allowed!"
-msgstr ""
+msgstr "Accès support de cours refusés"
 
 #: inc/admin/views/dashboard/plugin-status/html-results.php:20
 msgid "Downloaded"
-msgstr ""
+msgstr "Téléchargé"
 
 #: inc/custom-post-types/abstract.php:1115
 msgid "draft updated."
@@ -4312,7 +4312,7 @@ msgstr ""
 
 #: inc/custom-post-types/quiz.php:91
 msgid "Edit Quiz"
-msgstr ""
+msgstr "Modifier Quiz"
 
 #: inc/TemplateHooks/Course/AdminEditCurriculumTemplate.php:226
 msgid "Edit section title"
@@ -4476,7 +4476,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:294
 msgid "Enable offline course"
-msgstr ""
+msgstr " Configuration offline"
 
 #: config/settings/open-ai-admin.php:36
 msgid "Enable Open AI"
@@ -5336,7 +5336,7 @@ msgstr ""
 #: inc/admin/settings/class-lp-settings-payments.php:52
 #: inc/admin/views/meta-boxes/course/settings.php:57
 msgid "General"
-msgstr ""
+msgstr "Général"
 
 #: config/settings/open-ai-modal.php:61
 msgid "General Audience"
@@ -8059,7 +8059,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:64
 msgid "Offline Course"
-msgstr ""
+msgstr "Hors ligne"
 
 #: inc/gateways/offline-payment/class-lp-gateway-offline-payment.php:42
 msgid "Offline Payment"
@@ -8343,7 +8343,7 @@ msgstr ""
 #: inc/custom-post-types/order.php:667 inc/custom-post-types/order.php:668
 #: inc/custom-post-types/order.php:672
 msgid "Orders"
-msgstr ""
+msgstr "Commandes"
 
 #: inc/Ajax/ExportOrderCSVAjax.php:121
 msgid "Orders export successfully!"
@@ -10674,7 +10674,7 @@ msgstr "Date début"
 #: inc/TemplateHooks/Course/SingleCourseTemplate.php:859
 #: templates/single-course/buttons/enroll.php:28
 msgid "Start Now"
-msgstr ""
+msgstr "Commencer"
 
 #: inc/jwt/rest-api/version1/class-lp-rest-courses-v1-controller.php:1634
 #: inc/WPGDPR/ExportPersonalData.php:254
@@ -13109,7 +13109,7 @@ msgstr ""
 
 #: inc/Models/UserItems/UserLessonModel.php:84
 msgid "You have not started course"
-msgstr ""
+msgstr "Vous n'avez pas encore démarrer le module"
 
 #: inc/Ajax/LessonAjax.php:63
 #: inc/jwt/rest-api/version1/class-lp-rest-lessons-v1-controller.php:234
