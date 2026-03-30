@@ -3,7 +3,8 @@
 Template Name: Parent Course
 */
 
-get_header('learnpress'); 
+get_header('learnpress');
+
 ?>
 <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -95,7 +96,13 @@ get_header('learnpress');
     </style>
 <?php
 $slug = $_GET["categorie"];
-
+setcookie(
+    'lp_last_module',
+    $slug,
+    time() + 3600 * 24 * 30, // 30 jours
+    COOKIEPATH,
+    COOKIE_DOMAIN
+);
 $category = get_term_by('slug', $slug, 'course_category');
 
 ?>
@@ -150,7 +157,7 @@ if ($query->have_posts()) {
 						<img src="<?= bloginfo('template_url'); ?>/img/time.svg" alt="Tekfutura"> <?= $matches_duration[0] ?>H
 					</div>
                     <div class="module">
-						<button class="btn-enroll-course" onclick="window.location.href='<?= $course_url ?>'">Suivre le module</button>
+						<button class="btn-enroll-course" onclick="window.location.href='<?= $course_url ?>'">Voir le module</button>
 					</div>
                 </div>
             </div>

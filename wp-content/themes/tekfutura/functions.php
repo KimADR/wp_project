@@ -101,20 +101,20 @@
 add_action('edit_user_profile', 'add_course_access_multi_checkbox');
 
 function add_course_access_multi_checkbox($user) {
-    // Options définies manuellement (copiées depuis UM)
+    // Options dï¿½finies manuellement (copiï¿½es depuis UM)
     $options = [
-        'electricite' => 'Électricité',
+        'electricite' => 'ï¿½lectricitï¿½',
         'plomberie'   => 'Plomberie',
         'chauffage'   => 'Chauffage'
     ];
 
-    // Récupère les valeurs actuelles (tableau ou chaîne séparée par des virgules)
+    // Rï¿½cupï¿½re les valeurs actuelles (tableau ou chaï¿½ne sï¿½parï¿½e par des virgules)
     $current_values = get_user_meta($user->ID, 'course_access', true);
     if (!is_array($current_values)) {
         $current_values = $current_values ? explode(',', $current_values) : [];
     }
 
-    echo '<h3>Accès aux cours</h3><table class="form-table"><tr><th>Choix du cours</th><td>';
+    echo '<h3>Accï¿½s aux cours</h3><table class="form-table"><tr><th>Choix du cours</th><td>';
 
     foreach ($options as $value => $label) {
         $checked = in_array($value, $current_values) ? 'checked' : '';
@@ -134,7 +134,7 @@ function save_course_access_multi_checkbox($user_id) {
     if (!current_user_can('edit_user', $user_id)) return false;
 
     if (isset($_POST['course_access']) && is_array($_POST['course_access'])) {
-        // Convertit en chaîne séparée par des virgules pour UM
+        // Convertit en chaï¿½ne sï¿½parï¿½e par des virgules pour UM
         $value = implode(',', array_map('sanitize_text_field', $_POST['course_access']));
     } else {
         $value = '';
@@ -245,7 +245,7 @@ function edit_course_category_stats($term){
         </th>
         <td>
             <input type="number" name="total_lessons" value="<?php echo esc_attr($total_lessons); ?>">
-            <p class="description">Nombre total de leçons</p>
+            <p class="description">Nombre total de leï¿½ons</p>
         </td>
     </tr>
 
@@ -288,14 +288,14 @@ function learnpress_breadcrumb_course() {
     echo '<div class="breadcrumb">';
 
     // Accueil
-    echo '<a href="' . home_url() . '">Accueil</a> » ';
+    echo '<a href="' . home_url() . '">Accueil</a> ï¿½ ';
 
-    // Catégorie du cours
+    // Catï¿½gorie du cours
     $terms = get_the_terms(get_the_ID(), 'course_category');
 
     if ($terms && !is_wp_error($terms)) {
         $term = $terms[0];
-        echo '<a href="' . get_term_link($term) . '">' . $term->name . '</a> » ';
+        echo '<a href="' . get_term_link($term) . '">' . $term->name . '</a> ï¿½ ';
     }
 
     // Cours
@@ -305,7 +305,6 @@ function learnpress_breadcrumb_course() {
 }
 
 add_action('wp_head', function() {
-
     if (!is_singular(array('lp_course','lp_lesson'))) return;
 
     // ID du cours
@@ -313,9 +312,14 @@ add_action('wp_head', function() {
     $terms = get_the_terms($course_id, 'course_category');
     $category = ($terms && !is_wp_error($terms)) ? $terms[0] : null;
 
+    $idbloc = !empty($_COOKIE['lp_last_category']) ? $_COOKIE['lp_last_category'] : null;
+    $idmodule = !empty($_COOKIE['lp_last_module']) ? $_COOKIE['lp_last_module'] : null;
+
     echo '<ul class="breadcrumb">';
     echo '<li><a href="/categorie-parent/">Parcours</a></li>';
-    if ($category) echo '<li><a href="/bloc/?category='.$category->term_id.'">Bloc</a></li>';
+    if ($idbloc) echo '<li><a href="/bloc/?category='.$idbloc.'">Blocs</a></li>';
+    if ($idmodule) echo '<li><a href="/liste-cours/?categorie='.$idmodule.'">Modules</a></li>';
     echo '<li class="active">'.get_the_title($course_id).'</li>';
     echo '</ul>';
 });
+
