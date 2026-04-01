@@ -12,7 +12,7 @@
  		}
  	}
  	add_action( 'wp_default_scripts', 'remove_jquery_migrate' );
-	
+
 	function utile_back_office(){
 		add_theme_support( 'post-thumbnails' );
 		add_image_size('banner-hero', 1920, 9999, true);
@@ -56,7 +56,7 @@
 		return $html;
 	}
 	add_filter('next_post_link','add_class_next_post_link',10,1);
-	 
+
 	function add_class_previous_post_link($html){
 		$html = str_replace('<a','<a class="prev"',$html);
 		return $html;
@@ -75,7 +75,7 @@
 	add_filter( 'upload_mimes', 'cc_mime_types' );
 
 	add_filter( 'body_class','cst_body_class' );
-	function cst_body_class( $classes ) {	
+	function cst_body_class( $classes ) {
 		if ( is_page_template( 'contact.php' ) ) {
 			$classes[] = 'contact-page';
 		} elseif ( is_page_template( 'page-default.php') || is_page_template( 'page-pro.php')) {
@@ -83,7 +83,7 @@
 		} elseif ( is_page_template( 'page-realisation.php')	) {
 			$classes[] = 'single';
 		}
-		return $classes;		
+		return $classes;
 	}
 
 	add_filter( 'get_custom_logo', 'change_logo_class' );
@@ -175,17 +175,17 @@ function course_category_stats_fields(){
     ?>
 
     <div class="form-field">
-        <label>Total Courses</label>
+        <label>Nombre total de Module</label>
         <input type="number" name="total_courses">
     </div>
 
     <div class="form-field">
-        <label>Total Hours</label>
+        <label>Nombre total d'heures</label>
         <input type="number" name="total_hours">
     </div>
 
     <div class="form-field">
-        <label>Total Lessons</label>
+        <label>Nombre total de cours</label>
         <input type="number" name="total_lessons">
     </div>
 
@@ -245,7 +245,7 @@ function edit_course_category_stats($term){
         </th>
         <td>
             <input type="number" name="total_lessons" value="<?php echo esc_attr($total_lessons); ?>">
-            <p class="description">Nombre total de le�ons</p>
+            <p class="description">Nombre total de cours</p>
         </td>
     </tr>
 
@@ -321,5 +321,120 @@ add_action('wp_head', function() {
     if ($idmodule) echo '<li><a href="/liste-cours/?categorie='.$idmodule.'">Modules</a></li>';
     echo '<li class="active">'.get_the_title($course_id).'</li>';
     echo '</ul>';
+});
+
+
+add_action('show_user_profile', 'um_multi_roles_meta_box');
+add_action('edit_user_profile', 'um_multi_roles_meta_box');
+
+function um_multi_roles_meta_box($user) {
+    $roles = wp_roles()->roles;
+    $user_roles = get_user_meta($user->ID, 'wp_capabilities', true);
+    if (!$user_roles) $user_roles = [];
+
+    echo '<h2>Rôles multiples</h2>';
+    echo '<table class="form-table"><tr><th><label for="multi_um_roles">Choisir les rôles</label></th><td>';
+    echo '<select name="multi_um_roles[]" multiple style="width: 300px; height: 120px;">';
+    foreach ($roles as $role_key => $role_data) {
+        $selected = isset($user_roles[$role_key]) ? 'selected' : '';
+        echo "<option value='{$role_key}' {$selected}>{$role_data['name']}</option>";
+    }
+    echo '</select>';
+    echo '<p class="description">Sélectionnez un ou plusieurs rôles pour cet utilisateur.</p>';
+    echo '</td></tr></table>';
+}
+
+// Sauvegarde des rôles sélectionnés
+add_action('personal_options_update', 'um_save_multi_roles');
+add_action('edit_user_profile_update', 'um_save_multi_roles');
+
+function um_save_multi_roles($user_id) {
+    if (!current_user_can('edit_user', $user_id)) return;
+    $user = new WP_User( $user_id );
+
+    if (!empty($_POST['multi_um_roles']) && is_array($_POST['multi_um_roles'])) {
+        $roles = [];
+        $user->roles = [];
+        foreach ($_POST['multi_um_roles'] as $role) {
+            $roles[$role] = true; // format attendu par WordPress
+            $user->add_role($role);
+        }
+        update_user_meta($user_id, 'wp_capabilities', $roles);
+    }
+}
+
+add_action('profile_update', function($user_id, $old_user_data) {
+    if (is_admin() && current_user_can('edit_users')) {
+        $user = new WP_User( $user_id );
+
+        if (!empty($_POST['multi_um_roles']) && is_array($_POST['multi_um_roles'])) {
+            $user->roles = [];
+            foreach ($_POST['multi_um_roles'] as $role) {
+                $user->add_role($role);
+            }
+        }
+    }
+}, 10, 2);
+
+add_action('admin_enqueue_scripts', function($hook){
+    if( $hook === 'user-edit.php' ) {
+        // CSS Select2
+        wp_enqueue_style('select2', 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css');
+        // JS Select2
+        wp_enqueue_script('select2', 'https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js', ['jquery'], null, true);
+
+        // Initialiser Select2 sur notre champ
+        wp_add_inline_script('select2', "
+            jQuery(document).ready(function($){
+                $('select[name=\"multi_um_roles[]\"]').select2({
+                    placeholder: 'Sélectionnez les rôles',
+                    width: '300px'
+                });
+            });
+        ");
+    }
+});
+
+add_action('admin_head', function() {
+    $screen = get_current_screen();
+    if($screen->base === 'user-edit' || $screen->base === 'user') {
+        echo '<style>
+           #um_user_screen_block, #um_role_selector_wrapper, .user-role-wrap { display: none !important; }
+        </style>';
+    }
+});
+add_action('wp_footer', function(){
+
+    if ( function_exists('um_is_core_page') && um_is_core_page('account') ) {
+        ?>
+        <script>
+            function injectBreadcrumb() {
+
+                let path = window.location.pathname;
+
+                if (path.includes('/account/password')) {
+
+                    let existing = document.querySelector('.custom-breadcrumb');
+                    if (existing) existing.remove();
+
+                    let html = `
+                    <ul class="breadcrumb">
+                      <li><a href="/categorie-parent/"><< Retour à l'espace formation</a></li>
+                    </ul>
+                `;
+
+                    let container = document.querySelector('.um-account');
+                    if (container) {
+                        container.insertAdjacentHTML('afterbegin', html);
+                    }
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", injectBreadcrumb);
+            jQuery(document).on('um_account_tab_changed', injectBreadcrumb);
+        </script>
+        <?php
+    }
+
 });
 
