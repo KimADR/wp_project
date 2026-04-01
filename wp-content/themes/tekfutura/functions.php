@@ -403,3 +403,38 @@ add_action('admin_head', function() {
         </style>';
     }
 });
+add_action('wp_footer', function(){
+
+    if ( function_exists('um_is_core_page') && um_is_core_page('account') ) {
+        ?>
+        <script>
+            function injectBreadcrumb() {
+
+                let path = window.location.pathname;
+
+                if (path.includes('/account/password')) {
+
+                    let existing = document.querySelector('.custom-breadcrumb');
+                    if (existing) existing.remove();
+
+                    let html = `
+                    <ul class="breadcrumb">
+                      <li><a href="/categorie-parent/"><< Retour à l'espace formation</a></li>
+                    </ul>
+                `;
+
+                    let container = document.querySelector('.um-account');
+                    if (container) {
+                        container.insertAdjacentHTML('afterbegin', html);
+                    }
+                }
+            }
+
+            document.addEventListener("DOMContentLoaded", injectBreadcrumb);
+            jQuery(document).on('um_account_tab_changed', injectBreadcrumb);
+        </script>
+        <?php
+    }
+
+});
+

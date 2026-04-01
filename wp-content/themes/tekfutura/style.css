@@ -171,3 +171,57 @@ iframe {
 .home a:not([href]):not([tabindex]) {
     color: #fff !important;
 }
+
+.um-page-account #slider-area,
+.um-page-account .um-account-side,
+.um-page-account .slogan-bar,
+.um-page-account #related-posts
+{
+    display: none !important;
+}
+
+.breadcrumb {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 8px 12px;
+    border-radius: 8px;
+    list-style: none;
+    white-space: nowrap;
+    margin-top: -25px;
+}
+
+.breadcrumb li {
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+}
+
+.breadcrumb li + li::before {
+    content: "›";
+    margin: 0 8px;
+    color: #999;
+}
+
+.breadcrumb a {
+    text-decoration: none;
+    color: #0C3182;
+    font-weight: bold;
+}
+
+.breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb .active {
+    color: #555;
+    font-weight: 600;
+    pointer-events: none;
+}
+
+/* Mobile optimisation */
+@media (max-width: 600px) {
+    .breadcrumb {
+        font-size: 13px;
+    }
+}

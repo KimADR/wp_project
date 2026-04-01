@@ -75,6 +75,7 @@
                 </a>
                 <div class="dropdown-menu">
                     <a href="/logout/">Déconnexion</a>
+                    <a href="/account/password">Modifier mot de passe</a>
                 </div>
             </div>
         </nav>
