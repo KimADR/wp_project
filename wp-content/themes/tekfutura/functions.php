@@ -350,15 +350,31 @@ add_action('edit_user_profile_update', 'um_save_multi_roles');
 
 function um_save_multi_roles($user_id) {
     if (!current_user_can('edit_user', $user_id)) return;
+    $user = new WP_User( $user_id );
 
     if (!empty($_POST['multi_um_roles']) && is_array($_POST['multi_um_roles'])) {
         $roles = [];
+        $user->roles = [];
         foreach ($_POST['multi_um_roles'] as $role) {
             $roles[$role] = true; // format attendu par WordPress
+            $user->add_role($role);
         }
         update_user_meta($user_id, 'wp_capabilities', $roles);
     }
 }
+
+add_action('profile_update', function($user_id, $old_user_data) {
+    if (is_admin() && current_user_can('edit_users')) {
+        $user = new WP_User( $user_id );
+
+        if (!empty($_POST['multi_um_roles']) && is_array($_POST['multi_um_roles'])) {
+            $user->roles = [];
+            foreach ($_POST['multi_um_roles'] as $role) {
+                $user->add_role($role);
+            }
+        }
+    }
+}, 10, 2);
 
 add_action('admin_enqueue_scripts', function($hook){
     if( $hook === 'user-edit.php' ) {
@@ -383,7 +399,7 @@ add_action('admin_head', function() {
     $screen = get_current_screen();
     if($screen->base === 'user-edit' || $screen->base === 'user') {
         echo '<style>
-           #um_user_screen_block, #um_role_selector_wrapper { display: none !important; }
+           #um_user_screen_block, #um_role_selector_wrapper, .user-role-wrap { display: none !important; }
         </style>';
     }
 });
