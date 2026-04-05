@@ -112,6 +112,30 @@ $category = get_term_by('slug', $slug, 'course_category');
   <li class="active">Module</li>
 </ul>
 <?php
+global $wpdb;
+
+// Récupère l'utilisateur connecté et ses rôles
+$current_user = wp_get_current_user();
+$user_roles = $current_user->roles;
+
+// Préparer la meta_query pour gérer plusieurs rôles
+$meta_query = ['relation' => 'OR'];
+
+// Inclure les posts sans restriction
+$meta_query[] = [
+    'key'     => 'um_content_restriction',
+    'compare' => 'NOT EXISTS'
+];
+
+// Ajouter une clause LIKE pour chaque rôle de l’utilisateur
+foreach ($user_roles as $role) {
+    $meta_query[] = [
+        'key'     => 'um_content_restriction',
+        'value'   => $role,
+        'compare' => 'LIKE',
+    ];
+}
+
 $categorie = isset($_GET['categorie']) ? sanitize_text_field($_GET['categorie']) : '';
 
 $args = array(
@@ -126,6 +150,7 @@ $args = array(
             'terms'    => $categorie,
         ),
     ),
+    'meta_query'     => $meta_query,
 );
 
 $query = new WP_Query($args);

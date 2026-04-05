@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2025-12-16T15:57:48+00:00\n"
-"PO-Revision-Date: 2026-03-30 17:06+0000\n"
+"PO-Revision-Date: 2026-04-05 15:32+0000\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Domain: ultimate-member\n"
 "Language: fr_FR\n"
@@ -7559,7 +7559,7 @@ msgstr ""
 
 #: includes/class-config.php:378 includes/class-config.php:381
 msgid "Username or E-mail"
-msgstr ""
+msgstr "login ou email"
 
 #: includes/class-config.php:439
 msgid "Account Welcome Email"
@@ -7926,11 +7926,11 @@ msgstr ""
 
 #: includes/core/class-account.php:95
 msgid "Change Password"
-msgstr ""
+msgstr "Modifier mot de passe"
 
 #: includes/core/class-account.php:96
 msgid "Update Password"
-msgstr ""
+msgstr "Mise à jour"
 
 #: includes/core/class-account.php:102
 msgid "Update Privacy"
@@ -8053,7 +8053,7 @@ msgstr "login ou email"
 
 #: includes/core/class-builtin.php:831
 msgid "Confirm Password"
-msgstr ""
+msgstr "Confirmation nouveau mot de passe"
 
 #: includes/core/class-builtin.php:865 includes/core/class-builtin.php:868
 #: includes/core/class-builtin.php:1624
@@ -10197,11 +10197,11 @@ msgstr ""
 
 #: includes/core/class-fields.php:2583
 msgid "Current Password"
-msgstr ""
+msgstr "Mot de passe actuel"
 
 #: includes/core/class-fields.php:2623
 msgid "New Password"
-msgstr ""
+msgstr "Nouveau mot de passe"
 
 #. translators: %s: label.
 #. translators: %s: placeholder.
@@ -10578,7 +10578,7 @@ msgstr ""
 
 #: includes/core/class-password.php:514
 msgid "You must enter a new password"
-msgstr ""
+msgstr "Nouveau mot de passe obligatoire"
 
 #: includes/core/class-password.php:528 includes/core/um-actions-account.php:67
 #: includes/core/um-actions-register.php:342
@@ -10625,7 +10625,7 @@ msgstr ""
 
 #: includes/core/class-password.php:579 includes/core/um-actions-form.php:658
 msgid "Your passwords do not match"
-msgstr ""
+msgstr "Les mots de passe sont différents"
 
 #: includes/core/class-profile.php:67 includes/core/class-profile.php:87
 msgid "Invalid data"
@@ -10796,14 +10796,14 @@ msgstr ""
 #: includes/core/um-actions-account.php:29
 #: includes/core/um-actions-account.php:175
 msgid "You must enter your password"
-msgstr ""
+msgstr "Mot de passe obligatoire"
 
 #: includes/core/um-actions-account.php:32
 #: includes/core/um-actions-account.php:75
 #: includes/core/um-actions-account.php:79
 #: includes/core/um-actions-account.php:178
 msgid "This is not your password"
-msgstr ""
+msgstr "Ce mot de passe n'est pas le votre"
 
 #: includes/core/um-actions-account.php:56
 msgid "Password is required"
@@ -10815,7 +10815,7 @@ msgstr ""
 
 #: includes/core/um-actions-account.php:86
 msgid "Your new password does not match"
-msgstr ""
+msgstr "Les mots de passe sont différents"
 
 #: includes/core/um-actions-account.php:150
 msgid "You must provide your first name"
@@ -10882,7 +10882,7 @@ msgstr ""
 #: includes/core/um-actions-account.php:697
 #: includes/core/um-actions-account.php:787
 msgid "You must enter a password"
-msgstr ""
+msgstr "Nouveau mot de passe obligatoire"
 
 #: includes/core/um-actions-account.php:705
 msgid "To export of your personal data, click the button below."
@@ -11177,7 +11177,7 @@ msgstr ""
 
 #: includes/core/um-actions-misc.php:110
 msgid "Your account was updated successfully."
-msgstr ""
+msgstr "Mot de passe modifié"
 
 #: includes/core/um-actions-misc.php:113
 msgid "You have successfully changed your password."

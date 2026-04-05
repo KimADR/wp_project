@@ -175,7 +175,8 @@ iframe {
 .um-page-account #slider-area,
 .um-page-account .um-account-side,
 .um-page-account .slogan-bar,
-.um-page-account #related-posts
+.um-page-account #related-posts,
+.um-page-account .um-account-meta
 {
     display: none !important;
 }

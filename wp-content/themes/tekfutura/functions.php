@@ -427,6 +427,11 @@ add_action('wp_footer', function(){
                     if (container) {
                         container.insertAdjacentHTML('afterbegin', html);
                     }
+
+                    document.querySelector('.um-account-meta').remove();
+                    document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(1) > a').remove();
+                    document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(5) > a').remove();
+                    document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(6) > a').remove();
                 }
             }
 
@@ -438,3 +443,4 @@ add_action('wp_footer', function(){
 
 });
 
+add_filter('wp_send_new_user_notification_to_user', '__return_false');
