@@ -444,3 +444,251 @@ add_action('wp_footer', function(){
 });
 
 add_filter('wp_send_new_user_notification_to_user', '__return_false');
+
+function track_user_login($user_login, $user) {
+    $user_id = $user->ID;
+
+    // Récupérer le nombre de connexions actuel
+    $login_count = get_user_meta($user_id, 'login_count', true);
+
+    if (!$login_count) {
+        $login_count = 0;
+    }
+
+    // Incrémenter
+    $login_count++;
+    update_user_meta($user_id, 'login_count', $login_count);
+
+    // Enregistrer la dernière connexion
+    update_user_meta($user_id, 'last_login', current_time('mysql'));
+}
+
+add_action('wp_login', 'track_user_login', 10, 2);
+
+function lp_user_progress_page_old() {
+    global $wpdb;
+
+    $table = $wpdb->prefix . 'learnpress_user_items';
+
+    $users = get_users();
+
+    echo '<div class="wrap">';
+    echo '<h1>Suivi des utilisateurs LearnPress</h1>';
+    echo '<table border="1" cellpadding="10" style="border-collapse:collapse;width:100%"  id="completed-courses" class="display">';
+    echo '<tr>
+            <th>Utilisateur</th>
+            <th>Email</th>
+            <th>Rôle</th>
+            <th>Cours en cours</th>
+            <th>Cours terminés</th>
+            <th>Progression Générale</th>
+          </tr>';
+
+    foreach ($users as $user) {
+
+        $roles = implode(', ', $user->roles);
+
+        $progress = '0';
+        $last_course_title = '';
+
+        $last_course_id = $wpdb->get_var($wpdb->prepare("
+            SELECT item_id
+            FROM $table
+            WHERE user_id = %d
+            AND item_type = 'lp_course'
+            AND status = 'in-progress'
+            ORDER BY start_time DESC
+            LIMIT 1
+        ", $user->ID));
+
+        if ($last_course_id) {
+            $last_course_title = get_the_title($last_course_id);
+            $course_data = $user->get_course_data($last_course_id);
+
+            if ($course_data)
+                $progress = $course_data->get_result('result');
+        } else {
+            $last_course_title = 'Aucun cours en cours';
+        }
+
+        // cours terminés
+        $completed_courses = $wpdb->get_col($wpdb->prepare("
+            SELECT item_id
+            FROM $table
+            WHERE user_id = %d
+            AND item_type = 'lp_course'
+            AND status = 'completed'
+        ", $user->ID));
+
+        $completed_html = '';
+        if (!empty($completed_courses)) {
+            $completed_html += '<ul>';
+
+            foreach ($completed_courses as $course_id) {
+                $completed_html += '<li>' . esc_html(get_the_title($course_id)) . '</li>';
+            }
+
+            $completed_html += '</ul>';
+        } else {
+            $completed_html = 'Aucun cours terminé';
+        }
+
+
+        echo "<tr>
+                <td>{$user->display_name}</td>
+                <td>{$user->user_email}</td>
+                <td>{$roles}</td>
+                <td>{$last_course_title} {$progress}%</td>
+                <td>{$completed_html}</td>
+                <td></td>
+              </tr>";
+    }
+
+    echo '</table>';
+    echo '</div>';
+}
+
+add_action('template_redirect', function() {
+    if (is_page('login') && is_user_logged_in()) {
+        wp_redirect(home_url('/categorie-parent/'));
+        exit;
+    }
+});
+
+add_action('wp_logout', function() {
+    wp_redirect(home_url('/'));
+    exit();
+});
+
+
+
+
+/*add_action('admin_menu', function () {
+    add_menu_page(
+        'Suivi LearnPress',
+        'Suivi LearnPress',
+        'manage_options',
+        'lp-user-progress',
+        'lp_user_progress_page',
+        'dashicons-welcome-learn-more'
+    );
+});*/
+
+add_action('admin_menu', function () {
+
+    add_menu_page(
+        'Reporting',
+        'Reporting',
+        'manage_options',
+        'lp-dashboard',
+        'lp_user_progress_page',
+        'dashicons-welcome-learn-more',
+        25
+    );
+
+//    remove_submenu_page('lp-dashboard', 'lp-dashboard');
+
+    add_submenu_page(
+        'lp-dashboard',
+        'Suivi utilisateurs',
+        'Suivi utilisateurs',
+        'manage_options',
+        'lp-user-progress',
+        'lp_user_progress_page'
+    );
+
+    add_submenu_page(
+        'lp-dashboard',
+        'Progression globale',
+        'Progression globale',
+        'manage_options',
+        'lp-user-progress',
+        'lp_user_progress_page'
+    );
+
+    add_submenu_page(
+        'lp-dashboard',
+        'Suivi scores et des évaluations',
+        'Suivi scores et des évaluations',
+        'manage_options',
+        'lp-user-quizzes',
+        'lp_quiz_page'
+    );
+
+    add_submenu_page(
+        'lp-dashboard',
+        'Indicateur d\'engagement',
+        'Indicateur d\'engagement',
+        'manage_options',
+        'lp-user-quizzes',
+        'lp_quiz_page'
+    );
+});
+
+add_action('admin_menu', function () {
+    remove_submenu_page('lp-dashboard', 'lp-dashboard');
+}, 999);
+
+function lp_user_progress_page() {
+
+    $table = new LP_User_Progress_Table();
+    $table->prepare_items();
+
+    echo '<div class="wrap">';
+    echo '<h1 class="wp-heading-inline">Suivi LearnPress</h1>';
+
+    echo '<form method="get">';
+    echo '<input type="hidden" name="page" value="lp-user-progress" />';
+
+    $table->search_box('Rechercher', 'search_id');
+
+    echo '<input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" />';
+
+    $table->display();
+
+    echo '</form>';
+    echo '</div>';
+}
+function lp_quiz_page() {
+
+    $table = new LP_User_Progress_Table();
+    $table->prepare_items();
+
+    echo '<div class="wrap">';
+    echo '<h1 class="wp-heading-inline">Suivi LearnPress</h1>';
+
+    echo '<form method="get">';
+    echo '<input type="hidden" name="page" value="lp-user-progress" />';
+
+    $table->search_box('Rechercher', 'search_id');
+
+    echo '<input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" />';
+
+    $table->display();
+
+    echo '</form>';
+    echo '</div>';
+}
+
+add_action('admin_init', function () {
+
+    if (
+        isset($_GET['page']) &&
+        $_GET['page'] === 'lp-user-progress' &&
+        isset($_GET['export_csv'])
+    ) {
+        $table = new LP_User_Progress_Table();
+        $table->export_excel();
+        exit;
+    }
+
+    if (
+        isset($_GET['page']) &&
+        $_GET['page'] === 'lp-user-quizzes' &&
+        isset($_GET['export_csv'])
+    ) {
+        $table = new LP_User_Quiz_Table();
+        $table->export_csv();
+        exit;
+    }
+});
