@@ -176,7 +176,8 @@ iframe {
 .um-page-account .um-account-side,
 .um-page-account .slogan-bar,
 .um-page-account #related-posts,
-.um-page-account .um-account-meta
+.um-page-account .um-account-meta,
+div.uimob340 .uimob340-show, div.uimob500 .uimob500-show, div.uimob800 .uimob800-show, div.uimob960 .uimob960-show
 {
     display: none !important;
 }

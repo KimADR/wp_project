@@ -317,7 +317,7 @@ add_action('wp_head', function() {
 
     echo '<ul class="breadcrumb">';
     echo '<li><a href="/categorie-parent/">Parcours</a></li>';
-    if ($idbloc) echo '<li><a href="/bloc/?category='.$idbloc.'">Blocs</a></li>';
+    if ($idbloc) echo '<li><a href="/bloc/?categorie_id='.$idbloc.'">Blocs</a></li>';
     if ($idmodule) echo '<li><a href="/liste-cours/?categorie='.$idmodule.'">Modules</a></li>';
     echo '<li class="active">'.get_the_title($course_id).'</li>';
     echo '</ul>';
@@ -428,10 +428,12 @@ add_action('wp_footer', function(){
                         container.insertAdjacentHTML('afterbegin', html);
                     }
 
-                    document.querySelector('.um-account-meta').remove();
+                    /*document.querySelector('.um-account-meta').remove();
                     document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(1) > a').remove();
                     document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(5) > a').remove();
                     document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(6) > a').remove();
+                    document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(7) > a').remove();
+                    document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(7)').remove();*/
                 }
             }
 
