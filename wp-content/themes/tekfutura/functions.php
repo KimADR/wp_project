@@ -586,15 +586,13 @@ add_action('admin_menu', function () {
         25
     );
 
-//    remove_submenu_page('lp-dashboard', 'lp-dashboard');
-
     add_submenu_page(
         'lp-dashboard',
         'Suivi utilisateurs',
         'Suivi utilisateurs',
         'manage_options',
         'lp-user-progress',
-        'lp_user_progress_page'
+        'lp_user_progress'
     );
 
     add_submenu_page(
@@ -602,8 +600,8 @@ add_action('admin_menu', function () {
         'Progression globale',
         'Progression globale',
         'manage_options',
-        'lp-user-progress',
-        'lp_user_progress_page'
+        'lp-user-general-progress',
+        'lp_user_general_progress'
     );
 
     add_submenu_page(
@@ -617,11 +615,11 @@ add_action('admin_menu', function () {
 
     add_submenu_page(
         'lp-dashboard',
-        'Indicateur d\'engagement',
-        'Indicateur d\'engagement',
+        'Indicateurs d\'engagement',
+        'Indicateurs d\'engagement',
         'manage_options',
-        'lp-user-quizzes',
-        'lp_quiz_page'
+        'lp-user-engagment',
+        'lp_user_engagment'
     );
 });
 
@@ -629,20 +627,36 @@ add_action('admin_menu', function () {
     remove_submenu_page('lp-dashboard', 'lp-dashboard');
 }, 999);
 
-function lp_user_progress_page() {
+function lp_user_general_progress() {
 
     $table = new LP_User_Progress_Table();
     $table->prepare_items();
 
     echo '<div class="wrap">';
-    echo '<h1 class="wp-heading-inline">Suivi LearnPress</h1>';
+    echo '<h1 class="wp-heading-inline">Progression globales <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
 
     echo '<form method="get">';
     echo '<input type="hidden" name="page" value="lp-user-progress" />';
 
     $table->search_box('Rechercher', 'search_id');
 
-    echo '<input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" />';
+    $table->display();
+
+    echo '</form>';
+    echo '</div>';
+}
+function lp_user_progress() {
+
+    $table = new LP_User_Progress_Table();
+    $table->prepare_items();
+
+    echo '<div class="wrap">';
+    echo '<h1 class="wp-heading-inline">Suivi utilisateurs <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
+
+    echo '<form method="get">';
+    echo '<input type="hidden" name="page" value="lp-user-progress" />';
+
+    $table->search_box('Rechercher', 'search_id');
 
     $table->display();
 
@@ -651,18 +665,34 @@ function lp_user_progress_page() {
 }
 function lp_quiz_page() {
 
-    $table = new LP_User_Progress_Table();
+    $table = new LP_User_Quiz_Table();
     $table->prepare_items();
 
     echo '<div class="wrap">';
-    echo '<h1 class="wp-heading-inline">Suivi LearnPress</h1>';
+    echo '<h1 class="wp-heading-inline">Suivi scores et des évaluations <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
 
     echo '<form method="get">';
     echo '<input type="hidden" name="page" value="lp-user-progress" />';
 
     $table->search_box('Rechercher', 'search_id');
 
-    echo '<input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" />';
+    $table->display();
+
+    echo '</form>';
+    echo '</div>';
+}
+function lp_user_engagment() {
+
+    $table = new LP_Engagement_Table();
+    $table->prepare_items();
+
+    echo '<div class="wrap">';
+    echo '<h1 class="wp-heading-inline">Indicateurs d\'engagement <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
+
+    echo '<form method="get">';
+    echo '<input type="hidden" name="page" value="lp-user-progress" />';
+
+    $table->search_box('Rechercher', 'search_id');
 
     $table->display();
 
