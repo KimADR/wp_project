@@ -29,24 +29,44 @@ class LP_User_Quiz_Table extends WP_List_Table {
         $items_table = $wpdb->prefix . 'learnpress_user_items';
         $meta_table  = $wpdb->prefix . 'learnpress_user_itemmeta';
 
+        // 🔽 pagination 2 lignes
         $per_page = 20;
         $current_page = $this->get_pagenum();
         $offset = ($current_page - 1) * $per_page;
 
-        // 🔽 récupération QCM
-        $results = $wpdb->get_results("
-            SELECT *
-            FROM $items_table
-            WHERE item_type = 'lp_quiz'
-            ORDER BY user_id DESC
-            LIMIT $per_page OFFSET $offset
-        ");
+        // 🔽 tri sécurisé (sans JOIN SQL)
+        $orderby = !empty($_GET['orderby']) ? $_GET['orderby'] : 'date';
+        $order   = !empty($_GET['order']) ? $_GET['order'] : 'DESC';
+
+        $order = strtoupper($order) === 'ASC' ? 'ASC' : 'DESC';
+
+        switch ($orderby) {
+            case 'user':
+                $sql_order = 'user_id';
+                break;
+            case 'quiz':
+                $sql_order = 'item_id';
+                break;
+            case 'date':
+            default:
+                $sql_order = 'start_time';
+                break;
+        }
+
+        // 🔽 requête principale (SAFE)
+        $results = $wpdb->get_results($wpdb->prepare("
+        SELECT *
+        FROM $items_table
+        WHERE item_type = 'lp_quiz'
+        ORDER BY $sql_order $order
+        LIMIT %d OFFSET %d
+    ", $per_page, $offset));
 
         $total = $wpdb->get_var("
-            SELECT COUNT(*)
-            FROM $items_table
-            WHERE item_type = 'lp_quiz'
-        ");
+        SELECT COUNT(*)
+        FROM $items_table
+        WHERE item_type = 'lp_quiz'
+    ");
 
         $data = [];
 
@@ -55,23 +75,21 @@ class LP_User_Quiz_Table extends WP_List_Table {
             $user = get_user_by('id', $row->user_id);
             $quiz_title = get_the_title($row->item_id);
 
-            // cours lié
             $course_id = $wpdb->get_var($wpdb->prepare("
-                SELECT parent_id
-                FROM {$wpdb->prefix}learnpress_section_items
-                WHERE item_id = %d
-                LIMIT 1
-            ", $row->item_id));
+            SELECT parent_id
+            FROM {$wpdb->prefix}learnpress_section_items
+            WHERE item_id = %d
+            LIMIT 1
+        ", $row->item_id));
 
             $course_title = $course_id ? get_the_title($course_id) : '';
 
-            // score
             $score = $wpdb->get_var($wpdb->prepare("
-                SELECT meta_value
-                FROM $meta_table
-                WHERE learnpress_user_item_id = %d
-                AND meta_key = 'grade'
-            ", $row->id));
+            SELECT meta_value
+            FROM $meta_table
+            WHERE learnpress_user_item_id = %d
+            AND meta_key = 'grade'
+        ", $row->id));
 
             $data[] = [
                 'user'   => $user ? $user->display_name : 'Inconnu',
@@ -88,6 +106,7 @@ class LP_User_Quiz_Table extends WP_List_Table {
         $this->set_pagination_args([
             'total_items' => $total,
             'per_page'    => $per_page,
+            'total_pages' => ceil($total / $per_page),
         ]);
 
         $this->_column_headers = [
