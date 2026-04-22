@@ -446,3 +446,31 @@ add_action('wp_footer', function(){
 });
 
 add_filter('wp_send_new_user_notification_to_user', '__return_false');
+
+function track_user_login($user_login, $user) {
+    $user_id = $user->ID;
+
+    // Récupérer le nombre de connexions actuel
+    $login_count = get_user_meta($user_id, 'login_count', true);
+
+    if (!$login_count) {
+        $login_count = 0;
+    }
+
+    // Incrémenter
+    $login_count++;
+    update_user_meta($user_id, 'login_count', $login_count);
+
+    // Enregistrer la dernière connexion
+    update_user_meta($user_id, 'last_login', current_time('mysql'));
+}
+
+add_action('wp_login', 'track_user_login', 10, 2);
+
+add_action('template_redirect', function() {
+    if (is_page('login') && is_user_logged_in()) {
+        wp_redirect(home_url('/categorie-parent/'));
+        exit;
+    }
+});
+
