@@ -468,8 +468,22 @@ function track_user_login($user_login, $user) {
 add_action('wp_login', 'track_user_login', 10, 2);
 
 add_action('template_redirect', function() {
+    global $wp;
+
     if (is_page('login') && is_user_logged_in()) {
         wp_redirect(home_url('/categorie-parent/'));
+        exit;
+    }
+    $current_url = home_url(add_query_arg(array(), $wp->request));
+
+    $is_target =
+        strpos($current_url, 'categorie-parent') !== false ||
+        strpos($current_url, 'liste-cours') !== false ||
+        strpos($current_url, 'courses') !== false
+        || strpos($current_url, 'bloc/') !== false;
+
+    if ($is_target && !is_user_logged_in()) {
+        wp_redirect(home_url());
         exit;
     }
 });
