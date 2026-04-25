@@ -96,6 +96,13 @@ get_header('learnpress');
     </style>
 <?php
 $slug = $_GET["categorie"];
+$categorie_id = '';
+if (isset($_COOKIE['lp_last_category'])) {
+    $categorie_id = $_COOKIE['lp_last_category'];
+}else{
+    $category = get_term_by('slug', $slug, 'course_category');
+    $categorie_id = $category->term_id;
+}
 setcookie(
     'lp_last_module',
     $slug,
@@ -108,7 +115,7 @@ $category = get_term_by('slug', $slug, 'course_category');
 ?>
 <ul class="breadcrumb">
   <li><a href="/categorie-parent/">Parcours</a></li>
-  <li><a href="/bloc/?cagetory=<?= $category->term_id ?>">Bloc</a></li>
+  <li><a href="/bloc/?categorie_id=<?= $categorie_id ?>">Bloc</a></li>
   <li class="active">Module</li>
 </ul>
 <?php
@@ -131,7 +138,7 @@ $meta_query[] = [
 foreach ($user_roles as $role) {
     $meta_query[] = [
         'key'     => 'um_content_restriction',
-        'value'   => $role,
+        'value'   => '"' . $role . '"',
         'compare' => 'LIKE',
     ];
 }
