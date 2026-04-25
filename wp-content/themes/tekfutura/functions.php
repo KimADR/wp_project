@@ -467,13 +467,96 @@ function track_user_login($user_login, $user) {
 
 add_action('wp_login', 'track_user_login', 10, 2);
 
+function lp_user_progress_page_old() {
+    global $wpdb;
+
+    $table = $wpdb->prefix . 'learnpress_user_items';
+
+    $users = get_users();
+
+    echo '<div class="wrap">';
+    echo '<h1>Suivi des utilisateurs LearnPress</h1>';
+    echo '<table border="1" cellpadding="10" style="border-collapse:collapse;width:100%"  id="completed-courses" class="display">';
+    echo '<tr>
+            <th>Utilisateur</th>
+            <th>Email</th>
+            <th>Rôle</th>
+            <th>Cours en cours</th>
+            <th>Cours terminés</th>
+            <th>Progression Générale</th>
+          </tr>';
+
+    foreach ($users as $user) {
+
+        $roles = implode(', ', $user->roles);
+
+        $progress = '0';
+        $last_course_title = '';
+
+        $last_course_id = $wpdb->get_var($wpdb->prepare("
+            SELECT item_id
+            FROM $table
+            WHERE user_id = %d
+            AND item_type = 'lp_course'
+            AND status = 'in-progress'
+            ORDER BY start_time DESC
+            LIMIT 1
+        ", $user->ID));
+
+        if ($last_course_id) {
+            $last_course_title = get_the_title($last_course_id);
+            $course_data = $user->get_course_data($last_course_id);
+
+            if ($course_data)
+                $progress = $course_data->get_result('result');
+        } else {
+            $last_course_title = 'Aucun cours en cours';
+        }
+
+        // cours terminés
+        $completed_courses = $wpdb->get_col($wpdb->prepare("
+            SELECT item_id
+            FROM $table
+            WHERE user_id = %d
+            AND item_type = 'lp_course'
+            AND status = 'completed'
+        ", $user->ID));
+
+        $completed_html = '';
+        if (!empty($completed_courses)) {
+            $completed_html += '<ul>';
+
+            foreach ($completed_courses as $course_id) {
+                $completed_html += '<li>' . esc_html(get_the_title($course_id)) . '</li>';
+            }
+
+            $completed_html += '</ul>';
+        } else {
+            $completed_html = 'Aucun cours terminé';
+        }
+
+
+        echo "<tr>
+                <td>{$user->display_name}</td>
+                <td>{$user->user_email}</td>
+                <td>{$roles}</td>
+                <td>{$last_course_title} {$progress}%</td>
+                <td>{$completed_html}</td>
+                <td></td>
+              </tr>";
+    }
+
+    echo '</table>';
+    echo '</div>';
+}
+
 add_action('template_redirect', function() {
     global $wp;
-
     if (is_page('login') && is_user_logged_in()) {
         wp_redirect(home_url('/categorie-parent/'));
         exit;
     }
+
     $current_url = home_url(add_query_arg(array(), $wp->request));
 
     $is_target =
@@ -487,9 +570,13 @@ add_action('template_redirect', function() {
         wp_redirect(home_url());
         exit;
     }
-}
+});
 
 
+add_action('wp_logout', function() {
+    wp_redirect(home_url('/'));
+    exit();
+});
 
 add_action('admin_menu', function () {
 
@@ -639,4 +726,3 @@ add_action('admin_init', function () {
         exit;
     }
 });
-
