@@ -480,7 +480,7 @@ add_action('template_redirect', function() {
         strpos($current_url, 'categorie-parent') !== false ||
         strpos($current_url, 'liste-cours') !== false ||
         strpos($current_url, 'courses') !== false
-        || strpos($current_url, 'bloc/') !== false;
+        || strpos($current_url, 'bloc') !== false;
 
     if ($is_target && !is_user_logged_in()) {
         wp_redirect(home_url());
