@@ -10,8 +10,9 @@ class LP_User_Progress_Table extends WP_List_Table {
         return [
             'user'        => 'Utilisateur',
             'email'       => 'Email',
-            'in_progress' => 'Module',
-            'progress'   => 'Progression',
+            'in_progress' => 'Module En cours / Avancement',
+            'termine'   => 'Module(s) terminé(s)',
+            'termine_details'   => 'Détails Module(s) terminé(s)',
         ];
     }
 
@@ -64,16 +65,33 @@ class LP_User_Progress_Table extends WP_List_Table {
                 : null;
 
             $last_course_id = $wpdb->get_var($wpdb->prepare("
-                SELECT item_id FROM $table
+                SELECT item_id
+                FROM $table
                 WHERE user_id = %d
                 AND item_type = 'lp_course'
-                AND status = 'in-progress'
+                AND status = 'enrolled'
+                AND graduation = 'in-progress'
                 ORDER BY start_time DESC
                 LIMIT 1
             ", $user->ID));
 
+            $all_completed = $wpdb->get_results($wpdb->prepare("
+                SELECT item_id
+                FROM $table
+                WHERE user_id = %d
+                AND item_type = 'lp_course'
+                AND graduation IN ('passed','finished')
+            ", $user->ID));
+
             $progress = 0;
             $in_progress = '';
+            $passed = [];
+            if ( $all_completed && $lp_user ) {
+                foreach ($all_completed as $row) {
+                    if ( get_the_title($row->item_id) != "" )
+                        array_push($passed, get_the_title($row->item_id));
+                }
+            }
 
             if ($last_course_id && $lp_user) {
                 $course_title = get_the_title($last_course_id) ?? "-";
@@ -83,14 +101,15 @@ class LP_User_Progress_Table extends WP_List_Table {
                     $progress = $course_data->get_result('result');
                 }
 
-                $in_progress = $course_title;
+                $in_progress = $course_title . ' ' . $progress . '%';
             }
 
             $data[] = [
                 'user'        => $user->display_name,
                 'email'       => $user->user_email,
                 'in_progress' => $in_progress,
-                'progress'   => $progress .' %',
+                'termine'   => count($all_completed),
+                'termine_details'   => implode(',',$passed),
             ];
         }
 
