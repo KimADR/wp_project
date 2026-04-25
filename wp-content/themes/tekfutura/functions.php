@@ -633,7 +633,7 @@ add_action('admin_menu', function () {
 
 function lp_user_general_progress() {
 
-    $table = new LP_User_Progress_Table();
+    $table = new LP_User_Parcours_Table();
     $table->prepare_items();
 
     echo '<div class="wrap">';

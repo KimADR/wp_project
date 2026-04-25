@@ -80,7 +80,7 @@ class LP_User_Progress_Table extends WP_List_Table {
                 FROM $table
                 WHERE user_id = %d
                 AND item_type = 'lp_course'
-                AND graduation IN ('passed','finished')
+                AND graduation IN ('passed', 'completed', 'finished')
             ", $user->ID));
 
             $progress = 0;
