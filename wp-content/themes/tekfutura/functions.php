@@ -482,8 +482,160 @@ add_action('template_redirect', function() {
         strpos($current_url, 'courses') !== false
         || strpos($current_url, 'bloc') !== false;
 
+
     if ($is_target && !is_user_logged_in()) {
         wp_redirect(home_url());
+        exit;
+    }
+}
+
+
+
+add_action('admin_menu', function () {
+
+    add_menu_page(
+        'Reporting',
+        'Reporting',
+        'manage_options',
+        'lp-dashboard',
+        'lp_user_progress_page',
+        'dashicons-welcome-learn-more',
+        25
+    );
+
+    add_submenu_page(
+        'lp-dashboard',
+        'Suivi utilisateurs',
+        'Suivi utilisateurs',
+        'manage_options',
+        'lp-user-progress',
+        'lp_user_progress'
+    );
+
+    add_submenu_page(
+        'lp-dashboard',
+        'Progression globale',
+        'Progression globale',
+        'manage_options',
+        'lp-user-general-progress',
+        'lp_user_general_progress'
+    );
+
+    add_submenu_page(
+        'lp-dashboard',
+        'Suivi scores et des évaluations',
+        'Suivi scores et des évaluations',
+        'manage_options',
+        'lp-user-quizzes',
+        'lp_quiz_page'
+    );
+
+    add_submenu_page(
+        'lp-dashboard',
+        'Indicateurs d\'engagement',
+        'Indicateurs d\'engagement',
+        'manage_options',
+        'lp-user-engagment',
+        'lp_user_engagment'
+    );
+});
+
+add_action('admin_menu', function () {
+    remove_submenu_page('lp-dashboard', 'lp-dashboard');
+}, 999);
+
+function lp_user_general_progress() {
+
+    $table = new LP_User_Progress_Table();
+    $table->prepare_items();
+
+    echo '<div class="wrap">';
+    echo '<h1 class="wp-heading-inline">Progression globales <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
+
+    echo '<form method="get">';
+    echo '<input type="hidden" name="page" value="lp-user-progress" />';
+
+    $table->search_box('Rechercher', 'search_id');
+
+    $table->display();
+
+    echo '</form>';
+    echo '</div>';
+}
+function lp_user_progress() {
+
+    $table = new LP_User_Progress_Table();
+    $table->prepare_items();
+
+    echo '<div class="wrap">';
+    echo '<h1 class="wp-heading-inline">Suivi utilisateurs <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
+
+    echo '<form method="get">';
+    echo '<input type="hidden" name="page" value="lp-user-progress" />';
+
+    $table->search_box('Rechercher', 'search_id');
+
+    $table->display();
+
+    echo '</form>';
+    echo '</div>';
+}
+function lp_quiz_page() {
+
+    $table = new LP_User_Quiz_Table();
+    $table->prepare_items();
+
+    echo '<div class="wrap">';
+    echo '<h1 class="wp-heading-inline">Suivi scores et des évaluations <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
+
+    echo '<form method="get">';
+    echo '<input type="hidden" name="page" value="lp-user-progress" />';
+
+    $table->search_box('Rechercher', 'search_id');
+
+    $table->display();
+
+    echo '</form>';
+    echo '</div>';
+}
+function lp_user_engagment() {
+
+    $table = new LP_Engagement_Table();
+    $table->prepare_items();
+
+    echo '<div class="wrap">';
+    echo '<h1 class="wp-heading-inline">Indicateurs d\'engagement <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
+
+    echo '<form method="get">';
+    echo '<input type="hidden" name="page" value="lp-user-progress" />';
+
+    $table->search_box('Rechercher', 'search_id');
+
+    $table->display();
+
+    echo '</form>';
+    echo '</div>';
+}
+
+add_action('admin_init', function () {
+
+    if (
+        isset($_GET['page']) &&
+        $_GET['page'] === 'lp-user-progress' &&
+        isset($_GET['export_csv'])
+    ) {
+        $table = new LP_User_Progress_Table();
+        $table->export_excel();
+        exit;
+    }
+
+    if (
+        isset($_GET['page']) &&
+        $_GET['page'] === 'lp-user-quizzes' &&
+        isset($_GET['export_csv'])
+    ) {
+        $table = new LP_User_Quiz_Table();
+        $table->export_csv();
         exit;
     }
 });
