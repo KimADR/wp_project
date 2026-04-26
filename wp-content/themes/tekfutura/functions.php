@@ -1,102 +1,102 @@
 <?php
-	function liaison_scripts(){
-		wp_enqueue_style('style', get_template_directory_uri() . '/style.css', array(), '1.0', 'all' );
-		wp_dequeue_style('sm-style');
-	}
-	add_action('wp_enqueue_scripts', 'liaison_scripts');
+function liaison_scripts(){
+    wp_enqueue_style('style', get_template_directory_uri() . '/style.css', array(), '1.0', 'all' );
+    wp_dequeue_style('sm-style');
+}
+add_action('wp_enqueue_scripts', 'liaison_scripts');
 
-	function remove_jquery_migrate( $scripts ) {
- 		if ( ! is_admin() && isset( $scripts->registered['jquery'] ) ) {
- 			$script = $scripts->registered['jquery'];
-	 		if ( $script->deps ) { $script->deps = array_diff( $script->deps, array( 'jquery-migrate' ) ); }
- 		}
- 	}
- 	add_action( 'wp_default_scripts', 'remove_jquery_migrate' );
+function remove_jquery_migrate( $scripts ) {
+    if ( ! is_admin() && isset( $scripts->registered['jquery'] ) ) {
+        $script = $scripts->registered['jquery'];
+        if ( $script->deps ) { $script->deps = array_diff( $script->deps, array( 'jquery-migrate' ) ); }
+    }
+}
+add_action( 'wp_default_scripts', 'remove_jquery_migrate' );
 
-	function utile_back_office(){
-		add_theme_support( 'post-thumbnails' );
-		add_image_size('banner-hero', 1920, 9999, true);
-		add_image_size('post-card-size', 370, 250, true);
+function utile_back_office(){
+    add_theme_support( 'post-thumbnails' );
+    add_image_size('banner-hero', 1920, 9999, true);
+    add_image_size('post-card-size', 370, 250, true);
 
-		remove_action( 'wp_head', 'wp_generator');
-		remove_filter( 'the_content', 'wptexturize');
-		remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
-		remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
-		remove_action( 'wp_print_styles', 'print_emoji_styles' );
-		remove_action( 'admin_print_styles', 'print_emoji_styles' );
-		add_filter( 'swp_header_html', '__return_false', PHP_INT_MAX );
-		add_theme_support('title-tag');
-		register_nav_menus( array('primary' => "Principal", 'second' => "Secondaire", 'tierce' => 'Troisieme' ) );
-		add_theme_support( 'custom-logo', array() );
-		add_post_type_support( 'page', 'excerpt' );
-		register_sidebar( [ 'name' => 'Google review', 'id' => 'greview_widget', 'before_widget' => '', 'after_widget' => '' ] );
-	}
-	add_action('after_setup_theme', 'utile_back_office');
+    remove_action( 'wp_head', 'wp_generator');
+    remove_filter( 'the_content', 'wptexturize');
+    remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+    remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+    remove_action( 'wp_print_styles', 'print_emoji_styles' );
+    remove_action( 'admin_print_styles', 'print_emoji_styles' );
+    add_filter( 'swp_header_html', '__return_false', PHP_INT_MAX );
+    add_theme_support('title-tag');
+    register_nav_menus( array('primary' => "Principal", 'second' => "Secondaire", 'tierce' => 'Troisieme' ) );
+    add_theme_support( 'custom-logo', array() );
+    add_post_type_support( 'page', 'excerpt' );
+    register_sidebar( [ 'name' => 'Google review', 'id' => 'greview_widget', 'before_widget' => '', 'after_widget' => '' ] );
+}
+add_action('after_setup_theme', 'utile_back_office');
 
-	function mytheme_custom_excerpt_length( $length ) {
-	    return 25;
-	}
-	add_filter( 'excerpt_length', 'mytheme_custom_excerpt_length', 999 );
+function mytheme_custom_excerpt_length( $length ) {
+    return 25;
+}
+add_filter( 'excerpt_length', 'mytheme_custom_excerpt_length', 999 );
 
-	function new_excerpt_more( $more ) {
-		return ' ...';
-	}
-	add_filter('excerpt_more', 'new_excerpt_more');
+function new_excerpt_more( $more ) {
+    return ' ...';
+}
+add_filter('excerpt_more', 'new_excerpt_more');
 
-	function wp_author_pre_get( $query ) {
-	    if ( $query->is_author() && $query->is_main_query() ) :
-	        $query->set( 'posts_per_page', 9 );
-	        $query->set( 'post_type', 'post' );
-	    endif;
-	}
-	add_action( 'pre_get_posts', 'wp_author_pre_get' );
+function wp_author_pre_get( $query ) {
+    if ( $query->is_author() && $query->is_main_query() ) :
+        $query->set( 'posts_per_page', 9 );
+        $query->set( 'post_type', 'post' );
+    endif;
+}
+add_action( 'pre_get_posts', 'wp_author_pre_get' );
 
-	function add_class_next_post_link($html){
-		$html = str_replace('<a','<a class="next"',$html);
-		return $html;
-	}
-	add_filter('next_post_link','add_class_next_post_link',10,1);
+function add_class_next_post_link($html){
+    $html = str_replace('<a','<a class="next"',$html);
+    return $html;
+}
+add_filter('next_post_link','add_class_next_post_link',10,1);
 
-	function add_class_previous_post_link($html){
-		$html = str_replace('<a','<a class="prev"',$html);
-		return $html;
-	}
-	add_filter('previous_post_link','add_class_previous_post_link',10,1);
+function add_class_previous_post_link($html){
+    $html = str_replace('<a','<a class="prev"',$html);
+    return $html;
+}
+add_filter('previous_post_link','add_class_previous_post_link',10,1);
 
-	function dm_remove_wp_block_library_css(){
-		wp_dequeue_style( 'wp-block-library' );
-	}
-	add_action( 'wp_enqueue_scripts', 'dm_remove_wp_block_library_css' );
+function dm_remove_wp_block_library_css(){
+    wp_dequeue_style( 'wp-block-library' );
+}
+add_action( 'wp_enqueue_scripts', 'dm_remove_wp_block_library_css' );
 
-	function cc_mime_types( $mimes ){
-		$mimes['svg'] = 'image/svg+xml';
-		return $mimes;
-	  }
-	add_filter( 'upload_mimes', 'cc_mime_types' );
+function cc_mime_types( $mimes ){
+    $mimes['svg'] = 'image/svg+xml';
+    return $mimes;
+}
+add_filter( 'upload_mimes', 'cc_mime_types' );
 
-	add_filter( 'body_class','cst_body_class' );
-	function cst_body_class( $classes ) {
-		if ( is_page_template( 'contact.php' ) ) {
-			$classes[] = 'contact-page';
-		} elseif ( is_page_template( 'page-default.php') || is_page_template( 'page-pro.php')) {
-			$classes[] = 'default-page-template';
-		} elseif ( is_page_template( 'page-realisation.php')	) {
-			$classes[] = 'single';
-		}
-		return $classes;
-	}
+add_filter( 'body_class','cst_body_class' );
+function cst_body_class( $classes ) {
+    if ( is_page_template( 'contact.php' ) ) {
+        $classes[] = 'contact-page';
+    } elseif ( is_page_template( 'page-default.php') || is_page_template( 'page-pro.php')) {
+        $classes[] = 'default-page-template';
+    } elseif ( is_page_template( 'page-realisation.php')	) {
+        $classes[] = 'single';
+    }
+    return $classes;
+}
 
-	add_filter( 'get_custom_logo', 'change_logo_class' );
+add_filter( 'get_custom_logo', 'change_logo_class' );
 
-	function change_logo_class( $html ) {
+function change_logo_class( $html ) {
 
-		$html = str_replace( 'custom-logo-link', 'navbar-brand', $html );
+    $html = str_replace( 'custom-logo-link', 'navbar-brand', $html );
 
-		return $html;
-	}
+    return $html;
+}
 
-	// require_once('inc/custom_theme_options.php');
-	require_once('inc/custom_menu_walker.php');
+// require_once('inc/custom_theme_options.php');
+require_once('inc/custom_menu_walker.php');
 /*add_action('show_user_profile', 'add_course_access_multi_checkbox');
 add_action('edit_user_profile', 'add_course_access_multi_checkbox');
 
@@ -317,7 +317,7 @@ add_action('wp_head', function() {
 
     echo '<ul class="breadcrumb">';
     echo '<li><a href="/categorie-parent/">Parcours</a></li>';
-    if ($idbloc) echo '<li><a href="/bloc/?category='.$idbloc.'">Blocs</a></li>';
+    if ($idbloc) echo '<li><a href="/bloc/?categorie_id='.$idbloc.'">Blocs</a></li>';
     if ($idmodule) echo '<li><a href="/liste-cours/?categorie='.$idmodule.'">Modules</a></li>';
     echo '<li class="active">'.get_the_title($course_id).'</li>';
     echo '</ul>';
@@ -428,10 +428,12 @@ add_action('wp_footer', function(){
                         container.insertAdjacentHTML('afterbegin', html);
                     }
 
-                    document.querySelector('.um-account-meta').remove();
+                    /*document.querySelector('.um-account-meta').remove();
                     document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(1) > a').remove();
                     document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(5) > a').remove();
                     document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(6) > a').remove();
+                    document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(7) > a').remove();
+                    document.querySelector('body > section:nth-child(2) > div > div > div > form > div.um-account-main > div:nth-child(7)').remove();*/
                 }
             }
 
@@ -444,3 +446,220 @@ add_action('wp_footer', function(){
 });
 
 add_filter('wp_send_new_user_notification_to_user', '__return_false');
+
+function track_user_login($user_login, $user) {
+    $user_id = $user->ID;
+
+    // Récupérer le nombre de connexions actuel
+    $login_count = get_user_meta($user_id, 'login_count', true);
+
+    if (!$login_count) {
+        $login_count = 0;
+    }
+
+    // Incrémenter
+    $login_count++;
+    update_user_meta($user_id, 'login_count', $login_count);
+
+    // Enregistrer la dernière connexion
+    update_user_meta($user_id, 'last_login', current_time('mysql'));
+}
+
+add_action('wp_login', 'track_user_login', 10, 2);
+
+add_action('template_redirect', function() {
+    global $wp;
+    if (is_page('login') && is_user_logged_in()) {
+        wp_redirect(home_url('/categorie-parent/'));
+        exit;
+    }
+
+    $current_url = home_url(add_query_arg(array(), $wp->request));
+
+    $is_target =
+        strpos($current_url, 'categorie-parent') !== false ||
+        strpos($current_url, 'liste-cours') !== false ||
+        strpos($current_url, 'courses') !== false
+        || strpos($current_url, 'bloc') !== false;
+
+
+    if ($is_target && !is_user_logged_in()) {
+        wp_redirect(home_url());
+        exit;
+    }
+});
+
+
+add_action('wp_logout', function() {
+    wp_redirect(home_url('/'));
+    exit();
+});
+
+add_action('admin_menu', function () {
+
+    add_menu_page(
+        'Reporting',
+        'Reporting',
+        'manage_options',
+        'lp-dashboard',
+        'lp_user_progress_page',
+        'dashicons-welcome-learn-more',
+        25
+    );
+
+    add_submenu_page(
+        'lp-dashboard',
+        'Suivi utilisateurs',
+        'Suivi utilisateurs',
+        'manage_options',
+        'lp-user-progress',
+        'lp_user_progress'
+    );
+
+    add_submenu_page(
+        'lp-dashboard',
+        'Progression globale',
+        'Progression globale',
+        'manage_options',
+        'lp-user-general-progress',
+        'lp_user_general_progress'
+    );
+
+    add_submenu_page(
+        'lp-dashboard',
+        'Suivi scores et des évaluations',
+        'Suivi scores et des évaluations',
+        'manage_options',
+        'lp-user-quizzes',
+        'lp_quiz_page'
+    );
+
+    add_submenu_page(
+        'lp-dashboard',
+        'Indicateurs d\'engagement',
+        'Indicateurs d\'engagement',
+        'manage_options',
+        'lp-user-engagment',
+        'lp_user_engagment'
+    );
+});
+
+add_action('admin_menu', function () {
+    remove_submenu_page('lp-dashboard', 'lp-dashboard');
+}, 999);
+
+function lp_user_general_progress() {
+
+    $table = new LP_User_Parcours_Table();
+    $table->prepare_items();
+
+    echo '<div class="wrap">';
+    echo '<form method="get">';
+    echo '<h1 class="wp-heading-inline">Progression globales <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
+
+    echo '<input type="hidden" name="page" value="lp-user-general-progress" />';
+
+    $table->search_box('Rechercher', 'search_id');
+
+    $table->display();
+
+    echo '</form>';
+    echo '</div>';
+}
+function lp_user_progress() {
+
+    $table = new LP_User_Progress_Table();
+    $table->prepare_items();
+
+    echo '<div class="wrap">';
+    echo '<form method="get">';
+    echo '<h1 class="wp-heading-inline">Suivi utilisateurs <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
+
+    echo '<input type="hidden" name="page" value="lp-user-progress" />';
+
+    $table->search_box('Rechercher', 'search_id');
+
+    $table->display();
+
+    echo '</form>';
+    echo '</div>';
+}
+function lp_quiz_page() {
+
+    $table = new LP_User_Quiz_Table();
+    $table->prepare_items();
+
+    echo '<div class="wrap">';
+    echo '<form method="get">';
+    echo '<h1 class="wp-heading-inline">Suivi scores et des évaluations <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
+
+    echo '<input type="hidden" name="page" value="lp-user-quizzes" />';
+
+    $table->search_box('Rechercher', 'search_id');
+
+    $table->display();
+
+    echo '</form>';
+    echo '</div>';
+}
+function lp_user_engagment() {
+
+    $table = new LP_Engagement_Table();
+    $table->prepare_items();
+
+    echo '<div class="wrap">';
+    echo '<form method="get">';
+    echo '<h1 class="wp-heading-inline">Indicateurs d\'engagement <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
+
+    echo '<input type="hidden" name="page" value="lp-user-engagment" />';
+
+    $table->search_box('Rechercher', 'search_id');
+
+    $table->display();
+
+    echo '</form>';
+    echo '</div>';
+}
+
+add_action('admin_init', function () {
+
+    if (
+        isset($_GET['page']) &&
+        $_GET['page'] === 'lp-user-progress' &&
+        isset($_GET['export_csv'])
+    ) {
+        $table = new LP_User_Progress_Table();
+        $table->export_excel();
+        exit;
+    }
+
+    if (
+        isset($_GET['page']) &&
+        $_GET['page'] === 'lp-user-general-progress' &&
+        isset($_GET['export_csv'])
+    ) {
+        $table = new LP_User_Parcours_Table();
+        $table->export_excel();
+        exit;
+    }
+
+    if (
+        isset($_GET['page']) &&
+        $_GET['page'] === 'lp-user-quizzes' &&
+        isset($_GET['export_csv'])
+    ) {
+        $table = new LP_User_Quiz_Table();
+        $table->export_excel();
+        exit;
+    }
+
+    if (
+        isset($_GET['page']) &&
+        $_GET['page'] === 'lp-user-engagment' &&
+        isset($_GET['export_csv'])
+    ) {
+        $table = new LP_Engagement_Table();
+        $table->export_excel();
+        exit;
+    }
+});
