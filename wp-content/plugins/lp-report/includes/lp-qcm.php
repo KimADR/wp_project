@@ -130,61 +130,88 @@ class LP_User_Quiz_Table extends WP_List_Table {
         return $item[$column_name] ?? '';
     }
 
-    public function export_csv() {
+    public function export_excel() {
+
+        if (!current_user_can('manage_options')) {
+            return;
+        }
+
         global $wpdb;
 
         $items_table   = $wpdb->prefix . 'learnpress_user_items';
         $results_table = $wpdb->prefix . 'learnpress_user_item_results';
 
-        $results = $wpdb->get_results("
-            SELECT ui.*, uir.result
-            FROM $items_table AS ui
-            LEFT JOIN $results_table AS uir
-                ON ui.user_item_id = uir.user_item_id
-            WHERE ui.item_type = 'lp_quiz'
-        ");
+        $orderby = !empty($_GET['orderby']) ? $_GET['orderby'] : 'date';
+        $order   = !empty($_GET['order']) ? $_GET['order'] : 'DESC';
+        $order   = strtoupper($order) === 'ASC' ? 'ASC' : 'DESC';
 
-        if (ob_get_length()) {
-            ob_end_clean();
+        switch ($orderby) {
+            case 'user':
+                $sql_order = 'ui.user_id';
+                break;
+            case 'quiz':
+                $sql_order = 'ui.item_id';
+                break;
+            case 'date':
+            default:
+                $sql_order = 'ui.start_time';
+                break;
         }
 
+        $results = $wpdb->get_results("
+        SELECT ui.*, uir.result
+        FROM $items_table AS ui
+        LEFT JOIN $results_table AS uir
+            ON ui.user_item_id = uir.user_item_id
+        WHERE ui.item_type = 'lp_quiz'
+        ORDER BY $sql_order $order
+    ");
+
+        // 🔽 Headers CSV
         header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename=learnpress_quiz_export.csv');
+        header('Content-Disposition: attachment; filename=export_quiz.csv');
 
         $output = fopen('php://output', 'w');
-
-        // UTF-8 BOM
         fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
 
-        fputcsv($output, ['Utilisateur', 'QCM', 'Cours', 'Statut', 'Score', 'Date'], ';');
+        // 🔽 Entêtes
+        fputcsv($output, [
+            'Utilisateur',
+            'Quiz',
+            'Cours',
+            'Statut',
+            'Score',
+            'Date'
+        ], ';');
 
         foreach ($results as $row) {
 
             $user = get_user_by('id', $row->user_id);
             $quiz_title = get_the_title($row->item_id);
 
-            // module + cours
+            // 🔽 Module + cours
             $section = $wpdb->get_row($wpdb->prepare("
-                SELECT s.section_name, s.section_course_id
-                FROM {$wpdb->prefix}learnpress_section_items si
-                JOIN {$wpdb->prefix}learnpress_sections s 
-                    ON si.section_id = s.section_id
-                WHERE si.item_id = %d
-                LIMIT 1
-            ", $row->item_id));
+            SELECT s.section_name, s.section_course_id
+            FROM {$wpdb->prefix}learnpress_section_items si
+            JOIN {$wpdb->prefix}learnpress_sections s 
+                ON si.section_id = s.section_id
+            WHERE si.item_id = %d
+            LIMIT 1
+        ", $row->item_id));
 
-            $module_name = $section ? $section->section_name : '';
+            $module_name  = $section ? $section->section_name : '';
             $course_title = $section ? get_the_title($section->section_course_id) : '';
 
-            // score
-            $score = '';
+            $score = '-';
             if (!empty($row->result)) {
                 $result_data = json_decode($row->result, true);
-                $score = $result_data['result'] ?? '';
+                if (isset($result_data['result'])) {
+                    $score = $result_data['result'] . '%';
+                }
             }
 
             fputcsv($output, [
-                $user ? $user->display_name : '',
+                $user ? $user->display_name : 'Inconnu',
                 $quiz_title,
                 $course_title,
                 $row->status,

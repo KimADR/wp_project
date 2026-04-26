@@ -174,7 +174,7 @@ class LP_User_Progress_Table extends WP_List_Table {
         $users = $user_query->get_results();
 
         header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename=learnpress_export.csv');
+        header('Content-Disposition: attachment; filename=suivi_utilisateurs.csv');
         if (ob_get_length()) {
             ob_end_clean();
         }

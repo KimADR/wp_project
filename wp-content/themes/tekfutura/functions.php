@@ -467,89 +467,6 @@ function track_user_login($user_login, $user) {
 
 add_action('wp_login', 'track_user_login', 10, 2);
 
-function lp_user_progress_page_old() {
-    global $wpdb;
-
-    $table = $wpdb->prefix . 'learnpress_user_items';
-
-    $users = get_users();
-
-    echo '<div class="wrap">';
-    echo '<h1>Suivi des utilisateurs LearnPress</h1>';
-    echo '<table border="1" cellpadding="10" style="border-collapse:collapse;width:100%"  id="completed-courses" class="display">';
-    echo '<tr>
-            <th>Utilisateur</th>
-            <th>Email</th>
-            <th>Rôle</th>
-            <th>Cours en cours</th>
-            <th>Cours terminés</th>
-            <th>Progression Générale</th>
-          </tr>';
-
-    foreach ($users as $user) {
-
-        $roles = implode(', ', $user->roles);
-
-        $progress = '0';
-        $last_course_title = '';
-
-        $last_course_id = $wpdb->get_var($wpdb->prepare("
-            SELECT item_id
-            FROM $table
-            WHERE user_id = %d
-            AND item_type = 'lp_course'
-            AND status = 'in-progress'
-            ORDER BY start_time DESC
-            LIMIT 1
-        ", $user->ID));
-
-        if ($last_course_id) {
-            $last_course_title = get_the_title($last_course_id);
-            $course_data = $user->get_course_data($last_course_id);
-
-            if ($course_data)
-                $progress = $course_data->get_result('result');
-        } else {
-            $last_course_title = 'Aucun cours en cours';
-        }
-
-        // cours terminés
-        $completed_courses = $wpdb->get_col($wpdb->prepare("
-            SELECT item_id
-            FROM $table
-            WHERE user_id = %d
-            AND item_type = 'lp_course'
-            AND status = 'completed'
-        ", $user->ID));
-
-        $completed_html = '';
-        if (!empty($completed_courses)) {
-            $completed_html += '<ul>';
-
-            foreach ($completed_courses as $course_id) {
-                $completed_html += '<li>' . esc_html(get_the_title($course_id)) . '</li>';
-            }
-
-            $completed_html += '</ul>';
-        } else {
-            $completed_html = 'Aucun cours terminé';
-        }
-
-
-        echo "<tr>
-                <td>{$user->display_name}</td>
-                <td>{$user->user_email}</td>
-                <td>{$roles}</td>
-                <td>{$last_course_title} {$progress}%</td>
-                <td>{$completed_html}</td>
-                <td></td>
-              </tr>";
-    }
-
-    echo '</table>';
-    echo '</div>';
-}
-
 add_action('template_redirect', function() {
     global $wp;
     if (is_page('login') && is_user_logged_in()) {
@@ -637,10 +554,10 @@ function lp_user_general_progress() {
     $table->prepare_items();
 
     echo '<div class="wrap">';
+    echo '<form method="get">';
     echo '<h1 class="wp-heading-inline">Progression globales <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
 
-    echo '<form method="get">';
-    echo '<input type="hidden" name="page" value="lp-user-progress" />';
+    echo '<input type="hidden" name="page" value="lp-user-general-progress" />';
 
     $table->search_box('Rechercher', 'search_id');
 
@@ -655,9 +572,9 @@ function lp_user_progress() {
     $table->prepare_items();
 
     echo '<div class="wrap">';
+    echo '<form method="get">';
     echo '<h1 class="wp-heading-inline">Suivi utilisateurs <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
 
-    echo '<form method="get">';
     echo '<input type="hidden" name="page" value="lp-user-progress" />';
 
     $table->search_box('Rechercher', 'search_id');
@@ -673,10 +590,10 @@ function lp_quiz_page() {
     $table->prepare_items();
 
     echo '<div class="wrap">';
+    echo '<form method="get">';
     echo '<h1 class="wp-heading-inline">Suivi scores et des évaluations <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
 
-    echo '<form method="get">';
-    echo '<input type="hidden" name="page" value="lp-user-progress" />';
+    echo '<input type="hidden" name="page" value="lp-user-quizzes" />';
 
     $table->search_box('Rechercher', 'search_id');
 
@@ -691,10 +608,10 @@ function lp_user_engagment() {
     $table->prepare_items();
 
     echo '<div class="wrap">';
+    echo '<form method="get">';
     echo '<h1 class="wp-heading-inline">Indicateurs d\'engagement <input type="submit" name="export_csv" class="button button-primary" value="Exporter CSV" /></h1>';
 
-    echo '<form method="get">';
-    echo '<input type="hidden" name="page" value="lp-user-progress" />';
+    echo '<input type="hidden" name="page" value="lp-user-engagment" />';
 
     $table->search_box('Rechercher', 'search_id');
 
@@ -718,11 +635,31 @@ add_action('admin_init', function () {
 
     if (
         isset($_GET['page']) &&
+        $_GET['page'] === 'lp-user-general-progress' &&
+        isset($_GET['export_csv'])
+    ) {
+        $table = new LP_User_Parcours_Table();
+        $table->export_excel();
+        exit;
+    }
+
+    if (
+        isset($_GET['page']) &&
         $_GET['page'] === 'lp-user-quizzes' &&
         isset($_GET['export_csv'])
     ) {
         $table = new LP_User_Quiz_Table();
-        $table->export_csv();
+        $table->export_excel();
+        exit;
+    }
+
+    if (
+        isset($_GET['page']) &&
+        $_GET['page'] === 'lp-user-engagment' &&
+        isset($_GET['export_csv'])
+    ) {
+        $table = new LP_Engagement_Table();
+        $table->export_excel();
         exit;
     }
 });

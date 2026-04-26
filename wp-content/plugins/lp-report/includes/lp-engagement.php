@@ -114,48 +114,83 @@ class LP_Engagement_Table extends WP_List_Table {
     public function column_default($item, $column_name) {
         return $item[$column_name] ?? '';
     }
-    public function export_csv() {
 
-        if (!isset($_POST['export_users_csv'])) {
-            return;
-        }
+    public function export_excel() {
 
         if (!current_user_can('manage_options')) {
             return;
         }
 
-        if (
-            !isset($_POST['export_users_csv_nonce']) ||
-            !wp_verify_nonce($_POST['export_users_csv_nonce'], 'export_users_csv_action')
-        ) {
-            return;
+        $orderby = $_GET['orderby'] ?? 'username';
+        $order   = $_GET['order'] ?? 'asc';
+        $status_filter = $_GET['status'] ?? '';
+
+        $args = [
+            'number' => -1,
+            'order'  => strtoupper($order) === 'DESC' ? 'DESC' : 'ASC',
+            'fields' => ['ID', 'user_login'],
+        ];
+
+        switch ($orderby) {
+            case 'username':
+                $args['orderby'] = 'login';
+                break;
+
+            case 'last_login':
+                $args['meta_key'] = 'last_login';
+                $args['orderby']  = 'meta_value';
+                break;
+
+            case 'login_count':
+                $args['meta_key'] = 'login_count';
+                $args['orderby']  = 'meta_value_num';
+                break;
+
+            default:
+                $args['orderby'] = 'login';
         }
 
+        $user_query = new WP_User_Query($args);
+        $users = $user_query->get_results();
+
         header('Content-Type: text/csv; charset=utf-8');
-        header('Content-Disposition: attachment; filename=users-login.csv');
+        header('Content-Disposition: attachment; filename=engagements_utilisateur.csv');
 
         $output = fopen('php://output', 'w');
+        fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
 
-        // Colonnes
-        fputcsv($output, ['Utilisateur', 'Dernière connexion', 'Statut', 'Connexions']);
-
-        $users = get_users();
+        fputcsv($output, [
+            'Utilisateur',
+            'Dernière connexion',
+            'Statut',
+            'Nombre de connexions'
+        ], ';');
 
         foreach ($users as $user) {
+
             $last_login  = get_user_meta($user->ID, 'last_login', true);
             $login_count = get_user_meta($user->ID, 'login_count', true);
 
             $status = $this->get_status($last_login);
 
+            if ($status_filter && strtolower($status) !== strtolower($status_filter)) {
+                continue;
+            }
+
+            $last_login_formatted = $last_login
+                ? date_i18n('Y-m-d H:i:s', strtotime($last_login))
+                : 'Jamais';
+
             fputcsv($output, [
                 $user->user_login,
-                $last_login ? $last_login : 'Jamais',
+                $last_login_formatted,
                 $status,
-                $login_count ? $login_count : 0
-            ]);
+                $login_count ? (int)$login_count : 0
+            ], ';');
         }
 
         fclose($output);
         exit;
     }
+
 }
