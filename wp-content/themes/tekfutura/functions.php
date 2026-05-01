@@ -329,7 +329,7 @@ add_action('edit_user_profile', 'um_multi_roles_meta_box');
 
 function um_multi_roles_meta_box($user) {
     $roles = wp_roles()->roles;
-    $user_roles = get_user_meta($user->ID, 'wp_capabilities', true);
+    $user_roles = get_user_meta($user->ID, 'tkf_capabilities', true);
     if (!$user_roles) $user_roles = [];
 
     echo '<h2>Rôles multiples</h2>';
