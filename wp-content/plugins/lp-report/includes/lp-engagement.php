@@ -31,12 +31,9 @@ class LP_Engagement_Table extends WP_List_Table {
         $status_filter = $_GET['status'] ?? '';
 
         $args = [
-            'number' => -1, // nécessaire pour champs calculés
+            'number' => -1,
         ];
 
-        // =========================
-        // TRI SQL UNIQUEMENT SI POSSIBLE
-        // =========================
         $sql_sort = true;
 
         switch ($orderby) {
@@ -51,9 +48,6 @@ class LP_Engagement_Table extends WP_List_Table {
                 break;
 
             case 'status':
-                $sql_sort = false;
-                break;
-
             case 'login_count':
                 $sql_sort = false;
                 break;
@@ -72,17 +66,12 @@ class LP_Engagement_Table extends WP_List_Table {
 
         foreach ($users as $user) {
 
-            $last_login  = get_user_meta($user->ID, 'last_login', true);
+            $last_login = get_user_meta($user->ID, 'last_login', true);
 
             $login_count = (int) get_user_meta($user->ID, 'login_count', true);
-
             $login_count = $login_count ?: 0;
 
             $status = $this->get_status($last_login);
-
-            if ($status_filter && strtolower($status) !== strtolower($status_filter)) {
-                continue;
-            }
 
             $data[] = [
                 'username'    => $user->user_login,
@@ -92,40 +81,49 @@ class LP_Engagement_Table extends WP_List_Table {
             ];
         }
 
-        $status_filter = $_GET['status'] ?? '';
-
+        // =========================
+        // FILTER STATUS (OK)
+        // =========================
         if (!empty($status_filter)) {
 
             $status_filter = strtoupper($status_filter);
 
-            $data = array_filter($data, function ($item) use ($status_filter) {
+            $data = array_values(array_filter($data, function ($item) use ($status_filter) {
                 return strtoupper($item['status'] ?? '') === $status_filter;
-            });
-
-            $data = array_values($data);
+            }));
         }
 
-        $offset = ($current_page - 1) * $per_page;
-        $data   = array_slice($data, $offset, $per_page);
-
         // =========================
-        // TRI PHP si nécessaire
+        // TRI PHP (AVANT PAGINATION)
         // =========================
-        if ($orderby === 'login_count' || $orderby === 'status') {
+        if ($orderby === 'login_count') {
 
             usort($data, function ($a, $b) use ($order) {
 
-                $result = ($a['login_count'] <=> $b['login_count']);
+                $result = $a['login_count'] <=> $b['login_count'];
 
-                return ($order === 'asc') ? $result : -$result;
+                return $order === 'asc' ? $result : -$result;
+            });
+        }
+
+        if ($orderby === 'status') {
+
+            usort($data, function ($a, $b) use ($order) {
+
+                $result = strcasecmp($a['status'], $b['status']);
+
+                return $order === 'asc' ? $result : -$result;
             });
         }
 
         // =========================
-        // PAGINATION APRÈS TRI
+        // IMPORTANT : TOTAL AVANT SLICE
         // =========================
         $total_items = count($data);
 
+        // =========================
+        // PAGINATION UNIQUE (ICI)
+        // =========================
         $offset = ($current_page - 1) * $per_page;
         $data   = array_slice($data, $offset, $per_page);
 
