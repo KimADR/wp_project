@@ -11,7 +11,7 @@ class LP_User_Quiz_Table extends WP_List_Table {
             'quiz'   => 'QCM',
             'course' => 'Cours',
             'status' => 'Statut',
-            'score'  => 'Score',
+            'score'  => 'Score(%)',
             'date'   => 'Date',
         ];
     }
@@ -37,8 +37,8 @@ class LP_User_Quiz_Table extends WP_List_Table {
         $offset = ($current_page - 1) * $per_page;
 
         // Tri sécurisé
-        $orderby = !empty($_GET['orderby']) ? $_GET['orderby'] : 'date';
-        $order   = !empty($_GET['order']) ? $_GET['order'] : 'DESC';
+        $orderby = !empty($_GET['orderby']) ? $_GET['orderby'] : 'user';
+        $order   = !empty($_GET['order']) ? $_GET['order'] : 'ASC';
         $order   = strtoupper($order) === 'ASC' ? 'ASC' : 'DESC';
 
         switch ($orderby) {
@@ -52,7 +52,7 @@ class LP_User_Quiz_Table extends WP_List_Table {
                 $sql_order = 'ui.start_time';
                 break;
             default:
-                $sql_order = 'ui.start_time';
+                $sql_order = 'ui.user_id';
         }
 
         // Requête principale avec résultats
@@ -97,7 +97,7 @@ class LP_User_Quiz_Table extends WP_List_Table {
             if (!empty($row->result)) {
                 $result_data = json_decode($row->result, true);
                 if (isset($result_data['result'])) {
-                    $score = $result_data['result'] . '%';
+                    $score = $result_data['result'];
                 }
             }
 
@@ -109,6 +109,23 @@ class LP_User_Quiz_Table extends WP_List_Table {
                 'score'  => $score,
                 'date'   => $row->start_time,
             ];
+        }
+
+        if (!in_array($orderby, ['user'])) {
+            usort($data, function ($a, $b) use ($orderby, $order) {
+                $valA = $a[$orderby] ?? '';
+                $valB = $b[$orderby] ?? '';
+                if ($orderby === 'score') {
+                    $valA = (float) $valA;
+                    $valB = (float) $valB;
+
+                    $result = $valA <=> $valB;
+                } else {
+                    $result = strcasecmp($valA, $valB);
+                }
+
+                return ($order === 'ASC') ? $result : -$result;
+            });
         }
 
         $this->items = $data;

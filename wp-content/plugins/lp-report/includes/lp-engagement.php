@@ -16,25 +16,31 @@ class LP_Engagement_Table extends WP_List_Table {
     public function get_sortable_columns() {
         return [
             'username'  => ['username', false],
+            'status'  => ['status', false],
+            'login_count'  => ['login_count', false],
         ];
     }
 
     public function prepare_items() {
 
-        $per_page = 20;
+        $per_page     = 20;
         $current_page = $this->get_pagenum();
 
-        $orderby = $_GET['orderby'] ?? 'username';
-        $order   = $_GET['order'] ?? 'asc';
+        $orderby       = $_GET['orderby'] ?? 'username';
+        $order         = strtolower($_GET['order'] ?? 'asc');
         $status_filter = $_GET['status'] ?? '';
 
         $args = [
-            'number' => $per_page,
-            'offset' => ($current_page - 1) * $per_page,
-            'order'  => strtoupper($order),
+            'number' => -1, // nécessaire pour champs calculés
         ];
 
+        // =========================
+        // TRI SQL UNIQUEMENT SI POSSIBLE
+        // =========================
+        $sql_sort = true;
+
         switch ($orderby) {
+
             case 'username':
                 $args['orderby'] = 'login';
                 break;
@@ -44,24 +50,33 @@ class LP_Engagement_Table extends WP_List_Table {
                 $args['orderby']  = 'meta_value';
                 break;
 
+            case 'status':
+                $sql_sort = false;
+                break;
+
             case 'login_count':
-                $args['meta_key'] = 'login_count';
-                $args['orderby']  = 'meta_value_num';
+                $sql_sort = false;
                 break;
 
             default:
                 $args['orderby'] = 'login';
         }
 
-        $user_query = new WP_User_Query($args);
-        $users = $user_query->get_results();
-        $total_users = $user_query->get_total();
+        if ($sql_sort) {
+            $args['order'] = strtoupper($order);
+        }
+
+        $users = (new WP_User_Query($args))->get_results();
 
         $data = [];
 
         foreach ($users as $user) {
+
             $last_login  = get_user_meta($user->ID, 'last_login', true);
-            $login_count = get_user_meta($user->ID, 'login_count', true);
+
+            $login_count = (int) get_user_meta($user->ID, 'login_count', true);
+
+            $login_count = $login_count ?: 0;
 
             $status = $this->get_status($last_login);
 
@@ -71,18 +86,58 @@ class LP_Engagement_Table extends WP_List_Table {
 
             $data[] = [
                 'username'    => $user->user_login,
-                'last_login'  => $last_login ? $last_login : 'Jamais',
+                'last_login'  => $last_login ?: 'Jamais',
                 'status'      => $status,
-                'login_count' => $login_count ? $login_count : 0,
+                'login_count' => $login_count,
             ];
         }
 
+        $status_filter = $_GET['status'] ?? '';
+
+        if (!empty($status_filter)) {
+
+            $status_filter = strtoupper($status_filter);
+
+            $data = array_filter($data, function ($item) use ($status_filter) {
+                return strtoupper($item['status'] ?? '') === $status_filter;
+            });
+
+            $data = array_values($data);
+        }
+
+        $offset = ($current_page - 1) * $per_page;
+        $data   = array_slice($data, $offset, $per_page);
+
+        // =========================
+        // TRI PHP si nécessaire
+        // =========================
+        if ($orderby === 'login_count' || $orderby === 'status') {
+
+            usort($data, function ($a, $b) use ($order) {
+
+                $result = ($a['login_count'] <=> $b['login_count']);
+
+                return ($order === 'asc') ? $result : -$result;
+            });
+        }
+
+        // =========================
+        // PAGINATION APRÈS TRI
+        // =========================
+        $total_items = count($data);
+
+        $offset = ($current_page - 1) * $per_page;
+        $data   = array_slice($data, $offset, $per_page);
+
+        // =========================
+        // OUTPUT
+        // =========================
         $this->items = $data;
 
         $this->set_pagination_args([
-            'total_items' => $total_users, // important avec filtre
+            'total_items' => $total_items,
             'per_page'    => $per_page,
-            'total_pages' => ceil($total_users / $per_page),
+            'total_pages' => ceil($total_items / $per_page),
         ]);
 
         $this->_column_headers = [
