@@ -13,7 +13,7 @@ class LP_User_Parcours_Table extends WP_List_Table {
             'parcours'   => 'Parcours',
             'completed'   => 'Module terminé',
             'total'   => 'ModuleTotal',
-            'progression'   => 'Progression',
+            'progression'   => 'Progression(%)',
         ];
     }
 
@@ -21,6 +21,9 @@ class LP_User_Parcours_Table extends WP_List_Table {
         return [
             'user'  => ['user', false],
             'email' => ['email', false],
+            'parcours' => ['parcours', false],
+            'completed' => ['completed', false],
+            'progression' => ['progression', true],
         ];
     }
 
@@ -32,8 +35,154 @@ class LP_User_Parcours_Table extends WP_List_Table {
         }
         return null;
     }
-
     public function prepare_items() {
+
+        global $wpdb;
+
+        $table = $wpdb->prefix . 'learnpress_user_items';
+
+        $per_page     = 20;
+        $current_page = $this->get_pagenum();
+
+        $search  = isset($_REQUEST['s']) ? sanitize_text_field($_REQUEST['s']) : '';
+        $orderby = $_GET['orderby'] ?? 'user';
+        $order   = strtolower($_GET['order'] ?? 'asc');
+
+        $parent_categories = get_terms([
+            'taxonomy'   => 'course_category',
+            'parent'     => 0,
+            'hide_empty' => false,
+        ]);
+
+        $role_category_map = [
+            'um_g_elec'  => 15,
+            'um_g_maint' => 16,
+        ];
+
+        $dataCategories = [];
+
+        foreach ($parent_categories as $parent) {
+
+            $children = get_term_children($parent->term_id, 'course_category');
+            $all_terms = array_merge([$parent->term_id], $children);
+
+            $placeholders = implode(',', array_fill(0, count($all_terms), '%d'));
+
+            $query = $wpdb->prepare("
+            SELECT COUNT(DISTINCT p.ID)
+            FROM {$wpdb->posts} p
+            INNER JOIN {$wpdb->term_relationships} tr ON p.ID = tr.object_id
+            INNER JOIN {$wpdb->term_taxonomy} tt ON tr.term_taxonomy_id = tt.term_taxonomy_id
+            WHERE p.post_type = 'lp_course'
+            AND p.post_status = 'publish'
+            AND tt.taxonomy = 'course_category'
+            AND tt.term_id IN ($placeholders)
+        ", $all_terms);
+
+            $dataCategories[] = [
+                'id'    => $parent->term_id,
+                'name'  => $parent->name,
+                'count' => (int) $wpdb->get_var($query),
+            ];
+        }
+
+        $args = [
+            'number' => -1,
+        ];
+
+        if (!empty($search)) {
+            $args['search'] = '*' . $search . '*';
+        }
+
+        if (isset($_GET["parcours"])) {
+            $args["role"] = $_GET["parcours"];
+        }
+
+        if ($orderby === 'user') {
+            $args['orderby'] = 'user';
+        } elseif ($orderby === 'email') {
+            $args['orderby'] = 'user_email';
+        }
+
+        $users = (new WP_User_Query($args))->get_results();
+
+        $data = [];
+
+        foreach ($users as $user) {
+
+            $user_category_id = $this->get_user_main_category($user, $role_category_map);
+
+            $currentCategory = array_values(array_filter($dataCategories, function ($item) use ($user_category_id) {
+                    return $item['id'] == $user_category_id;
+                }))[0] ?? null;
+
+            $categorieParentName = $currentCategory['name'] ?? '';
+            $user_course_total   = (int) ($currentCategory['count'] ?? 0);
+
+            $all_completed = $wpdb->get_results($wpdb->prepare("
+            SELECT item_id
+            FROM $table
+            WHERE user_id = %d
+            AND item_type = 'lp_course'
+            AND graduation IN ('passed', 'completed', 'finished')
+        ", $user->ID));
+
+            $completed_count = count($all_completed);
+
+            // progression safe
+            if ($completed_count === 0 || $user_course_total === 0) {
+                $progression = 0;
+            } else {
+                $progression = round(($completed_count / $user_course_total) * 100, 2);
+            }
+
+            $data[] = [
+                'user'        => $user->display_name,
+                'email'       => $user->user_email,
+                'parcours'    => $categorieParentName,
+                'completed'   => $completed_count,
+                'total'       => $user_course_total,
+                'progression' => $progression,
+            ];
+        }
+
+        if (!in_array($orderby, ['user', 'email'])) {
+
+            usort($data, function ($a, $b) use ($orderby, $order) {
+
+                $valA = $a[$orderby] ?? 0;
+                $valB = $b[$orderby] ?? 0;
+
+                if (is_numeric($valA) && is_numeric($valB)) {
+                    $result = $valA <=> $valB;
+                } else {
+                    $result = strcasecmp((string)$valA, (string)$valB);
+                }
+
+                return $order === 'asc' ? $result : -$result;
+            });
+        }
+
+        $total_items = count($data);
+
+        $offset = ($current_page - 1) * $per_page;
+        $data   = array_slice($data, $offset, $per_page);
+
+        $this->items = $data;
+
+        $this->set_pagination_args([
+            'total_items' => $total_items,
+            'per_page'    => $per_page,
+            'total_pages' => ceil($total_items / $per_page),
+        ]);
+
+        $this->_column_headers = [
+            $this->get_columns(),
+            [],
+            $this->get_sortable_columns(),
+        ];
+    }
+    public function prepare_items_old() {
         global $wpdb;
 
         $parent_categories = get_terms([
@@ -109,6 +258,9 @@ class LP_User_Parcours_Table extends WP_List_Table {
             $args['search'] = '*' . $search . '*';
         }
 
+        if ( isset($_GET["parcours"]))
+            $args["role"] = $_GET["parcours"];
+
         $user_query = new WP_User_Query($args);
         $users = $user_query->get_results();
         $total_users = $user_query->get_total();
@@ -123,7 +275,7 @@ class LP_User_Parcours_Table extends WP_List_Table {
                 return isset($item['id']) && $item['id'] == $user_category_id;
             });
             $currentCategory = reset($currentCategory);
-            $categorieParentName  = $currentCategory["name"];
+            $categorieParentName  = $currentCategory["name"] ?? '';
             $user_course_total = $currentCategory["count"] ?? 0;
 
             $all_completed = $wpdb->get_results($wpdb->prepare("
@@ -147,16 +299,24 @@ class LP_User_Parcours_Table extends WP_List_Table {
                 'parcours'   => $categorieParentName,
                 'completed'   => count($all_completed),
                 'total'   => $user_course_total,
-                'progression'   => $progression . '%',
+                'progression'   => $progression,
             ];
         }
 
-        // 🔽 TRI fallback (si colonne non SQL un jour)
         if (!in_array($orderby, ['user', 'email'])) {
             usort($data, function ($a, $b) use ($orderby, $order) {
                 $valA = $a[$orderby] ?? '';
                 $valB = $b[$orderby] ?? '';
-                return ($order === 'ASC' ? 1 : -1) * strcasecmp($valA, $valB);
+                if ($orderby === 'progression' || $orderby === 'completed') {
+                    $valA = (float) $valA;
+                    $valB = (float) $valB;
+
+                    $result = $valA <=> $valB;
+                } else {
+                    $result = strcasecmp($valA, $valB);
+                }
+
+                return ($order === 'ASC') ? $result : -$result;
             });
         }
 
