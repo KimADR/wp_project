@@ -692,18 +692,3 @@ add_action('admin_init', function () {
         exit;
     }
 });
-
-add_filter('wp_mail', function($args) {
-    // Adresse de redirection en préprod
-    $redirect_email = 'pmaheespaiweb@gmail.com';
-
-    // Remplacer tous les destinataires
-    $args['to'] = $redirect_email;
-
-    // Optionnel : indiquer le vrai destinataire dans le sujet
-    if (!empty($args['to'])) {
-        $args['subject'] = '[PREPROD REDIRECT] ' . $args['subject'];
-    }
-
-    return $args;
-});
