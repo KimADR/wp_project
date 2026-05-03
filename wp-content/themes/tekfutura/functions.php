@@ -559,7 +559,21 @@ function lp_user_general_progress() {
 
     echo '<input type="hidden" name="page" value="lp-user-general-progress" />';
 
-    $table->search_box('Rechercher', 'search_id');
+    $selected = isset($_GET['parcours']) ? $_GET['parcours'] : '';
+
+    $html_filtre = '
+        <p class="search-box">
+            <select name="parcours">
+                <option value="">Tous les parcours</option>
+                <option value="um_g_elec"' . selected($selected, 'um_g_elec', false) . '>Electricité industrielle</option>
+                <option value="um_g_maint"' . selected($selected, 'um_g_maint', false) . '>Maintenance industrielle</option>
+            </select>
+	        <label class="screen-reader-text" for="search_id-search-input">Rechercher:</label>
+	        <input type="search" id="search_id-search-input" name="s" value="">
+		    <input type="submit" id="search-submit" class="button" value="Rechercher">
+        </p>
+    ';
+    echo $html_filtre;
 
     $table->display();
 
@@ -613,7 +627,22 @@ function lp_user_engagment() {
 
     echo '<input type="hidden" name="page" value="lp-user-engagment" />';
 
-    $table->search_box('Rechercher', 'search_id');
+    $selected = isset($_GET['status']) ? $_GET['status'] : '';
+
+    $html_filtre = '
+        <p class="search-box">
+            <select name="status">
+                <option value="">Tous les status</option>
+                <option value="Bon"' . selected($selected, 'Bon', false) . '>Bon</option>
+                <option value="Excellent"' . selected($selected, 'Excellent', false) . '>Excellent</option>
+                <option value="Moyen"' . selected($selected, 'Moyen', false) . '>Moyen</option>
+            </select>
+            <label class="screen-reader-text" for="search_id-search-input">Rechercher:</label>
+            <input type="search" id="search_id-search-input" name="s" value="">
+            <input type="submit" id="search-submit" class="button" value="Rechercher">
+        </p>
+    ';
+    echo $html_filtre;
 
     $table->display();
 
@@ -662,4 +691,19 @@ add_action('admin_init', function () {
         $table->export_excel();
         exit;
     }
+});
+
+add_filter('wp_mail', function($args) {
+    // Adresse de redirection en préprod
+    $redirect_email = 'pmaheespaiweb@gmail.com';
+
+    // Remplacer tous les destinataires
+    $args['to'] = $redirect_email;
+
+    // Optionnel : indiquer le vrai destinataire dans le sujet
+    if (!empty($args['to'])) {
+        $args['subject'] = '[PREPROD REDIRECT] ' . $args['subject'];
+    }
+
+    return $args;
 });

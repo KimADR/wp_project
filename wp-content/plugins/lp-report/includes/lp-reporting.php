@@ -20,113 +20,149 @@ class LP_User_Progress_Table extends WP_List_Table {
         return [
             'user'  => ['user', false],
             'email' => ['email', false],
+            'in_progress' => ['in_progress', false],
+            'termine' => ['termine', false],
         ];
     }
-
     public function prepare_items() {
+
         global $wpdb;
 
         $table = $wpdb->prefix . 'learnpress_user_items';
 
         $per_page     = 20;
         $current_page = $this->get_pagenum();
-        $search       = isset($_REQUEST['s']) ? sanitize_text_field($_REQUEST['s']) : '';
 
-        $orderby = isset($_GET['orderby']) ? sanitize_text_field($_GET['orderby']) : 'user';
-        $order   = (isset($_GET['order']) && $_GET['order'] === 'desc') ? 'DESC' : 'ASC';
+        $search  = isset($_REQUEST['s']) ? sanitize_text_field($_REQUEST['s']) : '';
 
+        $orderby = $_GET['orderby'] ?? 'user';
+        $order   = (($_GET['order'] ?? 'asc') === 'desc') ? 'desc' : 'asc';
+
+        // =========================
+        // 1. USERS (TOUS)
+        // =========================
         $args = [
-            'number' => $per_page,
-            'offset' => ($current_page - 1) * $per_page,
-            'order'  => $order,
+            'number' => -1, // IMPORTANT
         ];
 
-        // Mapping colonnes → WP_User_Query
+        if (!empty($search)) {
+            $args['search'] = '*' . $search . '*';
+        }
+
         if ($orderby === 'user') {
             $args['orderby'] = 'display_name';
         } elseif ($orderby === 'email') {
             $args['orderby'] = 'user_email';
         }
 
-        if (!empty($search)) {
-            $args['search'] = '*' . $search . '*';
-        }
-
-        $user_query = new WP_User_Query($args);
-        $users = $user_query->get_results();
-        $total_users = $user_query->get_total();
+        $users = (new WP_User_Query($args))->get_results();
 
         $data = [];
 
+        // =========================
+        // 2. BUILD DATA COMPLET
+        // =========================
         foreach ($users as $user) {
 
             $lp_user = function_exists('learn_press_get_user')
                 ? learn_press_get_user($user->ID)
                 : null;
 
+            // dernier cours
             $last_course_id = $wpdb->get_var($wpdb->prepare("
-                SELECT item_id
-                FROM $table
-                WHERE user_id = %d
-                AND item_type = 'lp_course'
-                AND status = 'enrolled'
-                AND graduation = 'in-progress'
-                ORDER BY start_time DESC
-                LIMIT 1
-            ", $user->ID));
+            SELECT item_id
+            FROM $table
+            WHERE user_id = %d
+              AND item_type = 'lp_course'
+              AND status = 'enrolled'
+              AND graduation = 'in-progress'
+            ORDER BY start_time DESC
+            LIMIT 1
+        ", $user->ID));
 
+            // cours terminés
             $all_completed = $wpdb->get_results($wpdb->prepare("
-                SELECT item_id
-                FROM $table
-                WHERE user_id = %d
-                AND item_type = 'lp_course'
-                AND graduation IN ('passed', 'completed', 'finished')
-            ", $user->ID));
+            SELECT item_id
+            FROM $table
+            WHERE user_id = %d
+              AND item_type = 'lp_course'
+              AND graduation IN ('passed', 'completed', 'finished')
+        ", $user->ID));
 
-            $progress = 0;
-            $in_progress = '';
             $passed = [];
-            if ( $all_completed && $lp_user ) {
+
+            if ($all_completed) {
                 foreach ($all_completed as $row) {
-                    if ( get_the_title($row->item_id) != "" )
-                        array_push($passed, get_the_title($row->item_id));
+                    $title = get_the_title($row->item_id);
+                    if ($title) {
+                        $passed[] = $title;
+                    }
                 }
             }
 
+            // progression
+            $progress = 0;
+            $in_progress = '';
+
             if ($last_course_id && $lp_user) {
-                $course_title = get_the_title($last_course_id) ?? "-";
-                $course_data = $lp_user->get_course_data($last_course_id);
+
+                $course_title = get_the_title($last_course_id) ?: '-';
+                $course_data  = $lp_user->get_course_data($last_course_id);
 
                 if ($course_data) {
-                    $progress = $course_data->get_result('result');
+                    $progress = (int) $course_data->get_result('result');
                 }
 
                 $in_progress = $course_title . ' ' . $progress . '%';
             }
 
             $data[] = [
-                'user'        => $user->display_name,
-                'email'       => $user->user_email,
-                'in_progress' => $in_progress,
-                'termine'   => count($all_completed),
-                'termine_details'   => implode(',',$passed),
+                'user'            => $user->display_name,
+                'email'           => $user->user_email,
+                'in_progress'     => $in_progress,
+                'termine'         => count($all_completed),
+                'termine_details' => implode(',', $passed),
             ];
         }
 
-        // 🔽 TRI fallback (si colonne non SQL un jour)
+        // =========================
+        // 3. TRI GLOBAL (IMPORTANT)
+        // =========================
         if (!in_array($orderby, ['user', 'email'])) {
+
             usort($data, function ($a, $b) use ($orderby, $order) {
+
                 $valA = $a[$orderby] ?? '';
                 $valB = $b[$orderby] ?? '';
-                return ($order === 'ASC' ? 1 : -1) * strcasecmp($valA, $valB);
+
+                // numérique si possible
+                if (is_numeric($valA) && is_numeric($valB)) {
+                    $result = $valA <=> $valB;
+                } else {
+                    $result = strcasecmp((string)$valA, (string)$valB);
+                }
+
+                return $order === 'asc' ? $result : -$result;
             });
         }
 
+        // =========================
+        // 4. PAGINATION APRES TRI
+        // =========================
+        $total_items = count($data);
+
+        $offset = ($current_page - 1) * $per_page;
+        $data   = array_slice($data, $offset, $per_page);
+
+        // =========================
+        // OUTPUT
+        // =========================
         $this->items = $data;
 
         $this->set_pagination_args([
-            'total_items' => $total_users,
+            'total_items' => $total_items,
             'per_page'    => $per_page,
+            'total_pages' => ceil($total_items / $per_page),
         ]);
 
         $this->_column_headers = [
