@@ -11,10 +11,9 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2024-11-15T06:47:44+03:00\n"
-"PO-Revision-Date: 2026-03-24 13:09+0000\n"
+"PO-Revision-Date: 2026-05-10 16:17+0000\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Domain: learnpress-prerequisites-courses\n"
-"\n"
 "Language: fr_FR\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
 "X-Loco-Version: 2.8.1; wp-6.9.1; php-8.1.33"
@@ -45,11 +44,11 @@ msgstr ""
 
 #: inc/class-lp-prere-hooks.php:134
 msgid "Allow Purchase"
-msgstr ""
+msgstr "Permettre de passer le module sans module prérequi"
 
 #: inc/class-lp-prere-hooks.php:135
 msgid "Allow purchase course without finish prerequisites."
-msgstr ""
+msgstr "Permettre de passer le module sans module prérequi"
 
 #: inc/class-lp-prere-hooks.php:287
 msgid ""

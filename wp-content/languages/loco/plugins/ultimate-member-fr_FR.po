@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2025-12-16T15:57:48+00:00\n"
-"PO-Revision-Date: 2026-04-05 15:32+0000\n"
+"PO-Revision-Date: 2026-05-10 14:59+0000\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Domain: ultimate-member\n"
 "Language: fr_FR\n"
@@ -885,7 +885,7 @@ msgstr ""
 
 #: includes/admin/class-site-health.php:907
 msgid "Access > Restriction Content"
-msgstr ""
+msgstr "Restriction"
 
 #: includes/admin/class-site-health.php:911
 #: includes/admin/core/class-admin-settings.php:540
@@ -930,12 +930,12 @@ msgstr ""
 #: includes/admin/class-site-health.php:946
 #: includes/admin/core/class-admin-settings.php:588
 msgid "Restricted Access Post Title"
-msgstr ""
+msgstr "Restriction"
 
 #: includes/admin/class-site-health.php:952
 #: includes/admin/core/class-admin-settings.php:595
 msgid "Restricted Access Message"
-msgstr ""
+msgstr "Restriction message"
 
 #: includes/admin/class-site-health.php:956
 msgid ""
@@ -2635,12 +2635,12 @@ msgstr ""
 #: includes/admin/core/class-admin-metabox.php:287
 #: assets/js/admin/block-restrictions.js:118
 msgid "Ultimate Member: Content Restriction"
-msgstr ""
+msgstr "Ultimate Member: Gestion restriction"
 
 #: includes/admin/core/class-admin-metabox.php:441
 #: includes/admin/core/class-admin-metabox.php:592
 msgid "Restrict access to this term and its posts?"
-msgstr ""
+msgstr "Gestion restriction"
 
 #: includes/admin/core/class-admin-metabox.php:442
 #: includes/admin/core/class-admin-metabox.php:593
@@ -4873,7 +4873,7 @@ msgstr ""
 
 #: includes/admin/core/class-admin-settings.php:1516
 msgid "Restriction Content"
-msgstr ""
+msgstr "Restriction"
 
 #: includes/admin/core/class-admin-settings.php:1517
 msgid "Provides  settings for controlling access to your site."
@@ -6256,7 +6256,7 @@ msgstr ""
 
 #: includes/admin/templates/access/restrict_content.php:55
 msgid "Restrict access to this post?"
-msgstr ""
+msgstr "Gestion restriction"
 
 #: includes/admin/templates/access/restrict_content.php:56
 msgid ""
@@ -6266,7 +6266,7 @@ msgstr ""
 
 #: includes/admin/templates/access/restrict_content.php:62
 msgid "Who can access this post?"
-msgstr ""
+msgstr "Qui peuvent voir le module"
 
 #: includes/admin/templates/access/restrict_content.php:74
 msgid "Select which roles can access this post"

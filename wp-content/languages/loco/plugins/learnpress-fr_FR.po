@@ -10,7 +10,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-02-25T11:47:44+03:00\n"
-"PO-Revision-Date: 2026-03-29 10:27+0000\n"
+"PO-Revision-Date: 2026-05-10 17:08+0000\n"
 "X-Generator: Loco https://localise.biz/\n"
 "X-Domain: learnpress\n"
 "Language: fr_FR\n"
@@ -41,7 +41,7 @@ msgstr ""
 #: inc/admin/views/user/course-progress.php:30
 #, php-format
 msgid "%1$d of %2$d items"
-msgstr "%1$d of %2$d items"
+msgstr "%1$d sur %2$d items"
 
 #: inc/TemplateHooks/UserItem/UserCourseTemplate.php:337
 #, php-format
@@ -64,8 +64,8 @@ msgstr ""
 #, php-format
 msgid "%d Lesson"
 msgid_plural "%d Lessons"
-msgstr[0] "%d Cours"
-msgstr[1] "%d Cours"
+msgstr[0] "%d Séquence"
+msgstr[1] "%d Séquences"
 
 #: inc/templates/class-lp-template-course.php:764
 #, php-format
@@ -566,7 +566,7 @@ msgstr "Ajouter un nouveau module"
 
 #: inc/custom-post-types/course.php:111
 msgid "Add A New Course Category"
-msgstr "Ajouter un nouveau parcours"
+msgstr "Ajouter catégorie"
 
 #: inc/custom-post-types/course.php:146
 msgid "Add A New Course Tag"
@@ -598,7 +598,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/fields/materials.php:79
 msgid "Add Course Materials"
-msgstr ""
+msgstr "Ajouter support de cours"
 
 #: config/elementor/instructor/sections/button_view.php:30
 msgid "Add html tag wrapper Instructor Button View"
@@ -668,7 +668,7 @@ msgstr ""
 
 #: inc/TemplateHooks/Course/AdminEditCurriculumTemplate.php:379
 msgid "Add Section"
-msgstr ""
+msgstr "Ajouter section"
 
 #: inc/admin/views/meta-boxes/course/settings.php:253
 msgid "Add the course to the Featured List."
@@ -780,7 +780,7 @@ msgstr ""
 
 #: inc/custom-post-types/course.php:112
 msgid "All Categories"
-msgstr ""
+msgstr "Catégories"
 
 #: inc/custom-post-types/course.php:141
 msgid "All Course Tags"
@@ -812,13 +812,15 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:178
 msgid "Allow Repurchase"
-msgstr ""
+msgstr "Permettre re-commande"
 
 #: inc/admin/views/meta-boxes/course/settings.php:248
 msgid ""
 "Allow showing the finish button when the student has completed all items but "
 "has not passed the course assessment yet."
 msgstr ""
+"Autoriser l’affichage du bouton de fin lorsque l’étudiant a complété tous "
+"les éléments, même s’il n’a pas encore réussi l’évaluation du cours"
 
 #: inc/admin/views/meta-boxes/quiz/settings.php:50
 msgid "Allow students to immediately check their answers while doing the quiz."
@@ -839,6 +841,8 @@ msgid ""
 "Allow users to repurchase this course after it has been finished or blocked "
 "(Do not apply to free courses or Create Order manual)."
 msgstr ""
+"Bloquer ou permettre l'utilisateur de re-commande le cours une fois qu'il "
+"ait terminé"
 
 #: templates/checkout/account-register.php:53
 msgid "Already had an account?"
@@ -962,7 +966,7 @@ msgstr ""
 #: assets/js/dist/frontend/quiz.min.js:106
 #: assets/js/dist/frontend/quiz.min.js:55
 msgid "Are you sure to submit the quiz?"
-msgstr ""
+msgstr "Terminer le quiz ?"
 
 #: inc/admin/class-lp-admin-assets.php:70
 msgid "Are you sure you want to close? Generate data will stop."
@@ -982,7 +986,7 @@ msgstr ""
 
 #: assets/js/dist/frontend/quiz.min.js:17
 msgid "Are you sure you want to retake the quiz?"
-msgstr ""
+msgstr "Refaire le quiz ?"
 
 #: inc/quiz/class-lp-quiz.php:594
 msgid "Are you sure you want to retake this quiz?"
@@ -1304,7 +1308,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:168
 msgid "Block content"
-msgstr ""
+msgstr "Contenu"
 
 #: assets/src/apps/js/blocks/course-elements/course-featured/block.json
 msgctxt "block description"
@@ -1995,7 +1999,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:174
 msgid "Block the course after the student finished this course."
-msgstr ""
+msgstr "Bloquer le cours après que l'étudiant ait fini"
 
 #: assets/src/apps/js/blocks/archive-course-legacy/block.json
 msgctxt "block title"
@@ -2465,11 +2469,11 @@ msgstr ""
 #: inc/TemplateHooks/Profile/ProfileTemplate.php:276
 #: templates/profile/tabs/settings/avatar.php:28
 msgid "Cancel"
-msgstr ""
+msgstr "Annuler"
 
 #: inc/admin/lp-admin-functions.php:217
 msgid "Cancel [ESC]"
-msgstr ""
+msgstr "Annuler"
 
 #: inc/order/class-lp-order.php:287
 msgid "Cancelled"
@@ -2557,7 +2561,7 @@ msgstr ""
 #: inc/TemplateHooks/Course/SingleCourseClassicTemplate.php:245
 #: templates/single-course/meta/category.php:15
 msgid "Category"
-msgstr ""
+msgstr "Catégories"
 
 #: config/settings/permalink.php:58
 msgid "Category base"
@@ -2697,12 +2701,12 @@ msgstr ""
 #: inc/admin/views/tools/course/html-unassign-course.php:26
 #: inc/class-lp-widget.php:419
 msgid "Choose Course"
-msgstr ""
+msgstr "Choisir un module"
 
 #: inc/admin/views/meta-boxes/fields/materials.php:101
 #: inc/admin/views/meta-boxes/fields/materials.php:117
 msgid "Choose File  "
-msgstr ""
+msgstr "Choisir un fichier"
 
 #: inc/custom-post-types/course.php:150
 msgid "Choose from the most used tags"
@@ -2819,11 +2823,11 @@ msgstr ""
 
 #: templates/content-lesson/button-complete.php:69
 msgid "Complete"
-msgstr ""
+msgstr "Terminer"
 
 #: templates/content-lesson/button-complete.php:57
 msgid "Complete lesson"
-msgstr ""
+msgstr "Terminer"
 
 #: inc/Models/UserItems/UserItemModel.php:517
 #: inc/Models/UserItems/UserQuizModel.php:628 inc/order/class-lp-order.php:278
@@ -2831,7 +2835,7 @@ msgstr ""
 #: inc/user-item/class-lp-user-item.php:689
 #: templates/content-lesson/button-complete.php:45
 msgid "Completed"
-msgstr ""
+msgstr "Terminé"
 
 #: inc/TemplateHooks/UserItem/UserCourseTemplate.php:197
 msgid "completed"
@@ -2867,7 +2871,7 @@ msgstr ""
 
 #: inc/TemplateHooks/Admin/AdminEditQuestionTemplate.php:295
 msgid "Config Your Answer"
-msgstr ""
+msgstr "Configurer votre réponse"
 
 #: inc/TemplateHooks/Admin/AI/AdminEditWithAITemplate.php:724
 msgid ""
@@ -3074,8 +3078,8 @@ msgstr[1] "Modules"
 #, php-format
 msgid "Course (%1$d %2$s)"
 msgid_plural "Course (%1$d %2$s)"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Séquence (%1$d %2$s)"
+msgstr[1] "Séquences (%1$d %2$s)"
 
 #: inc/Models/CourseModel.php:1048 inc/user/class-lp-user.php:317
 msgid "Course can retake."
@@ -3083,7 +3087,7 @@ msgstr ""
 
 #: inc/custom-post-types/course.php:106 inc/custom-post-types/course.php:108
 msgid "Course Categories"
-msgstr "Parcours"
+msgstr "Catégories"
 
 #: config/elementor/course/filter-course-el.php:41
 #: config/widgets/course/filter-course.php:57
@@ -3204,7 +3208,7 @@ msgstr "Echec"
 #: inc/course/class-lp-course-item.php:279
 msgctxt "course item status title"
 msgid "Passed"
-msgstr ""
+msgstr "Félicitations"
 
 #: inc/course/class-lp-course-item.php:284
 msgctxt "course item status title"
@@ -3384,12 +3388,12 @@ msgstr ""
 #: templates/single-course/content-item/nav.php:39
 msgctxt "course-item-navigation"
 msgid "Next"
-msgstr ""
+msgstr "Suivant"
 
 #: templates/single-course/content-item/nav.php:30
 msgctxt "course-item-navigation"
 msgid "Prev"
-msgstr ""
+msgstr "Précédent"
 
 #: inc/ExternalPlugin/Elementor/Widgets/Course/CourseMaterialElementor.php:9
 msgid "Course/Lesson Material"
@@ -3416,7 +3420,7 @@ msgstr "Modules de base"
 
 #: inc/admin/meta-box/fields/course-permalink.php:32
 msgid "Courses base with category"
-msgstr "Modules de base dans un parcours"
+msgstr "Modules de base dans une catégorie"
 
 #: config/settings/course.php:52
 msgid "Courses created by instructors will be pending review first."
@@ -3514,7 +3518,7 @@ msgstr ""
 #: inc/admin/views/course/section.php:17
 #: inc/TemplateHooks/Course/AdminEditCurriculumTemplate.php:365
 msgid "Create a new section"
-msgstr ""
+msgstr "Nouvelle section"
 
 #: inc/class-lp-checkout.php:260
 msgid "Create account failed"
@@ -3764,7 +3768,7 @@ msgstr ""
 
 #: inc/lp-core-functions.php:700
 msgid "Day(s)"
-msgstr ""
+msgstr "Jour(s)"
 
 #: inc/admin/views/addons.php:206
 msgid "Deactivate"
@@ -4069,12 +4073,12 @@ msgstr ""
 
 #: templates/content-lesson/button-complete.php:24
 msgid "Do you want to complete the lesson"
-msgstr ""
+msgstr "Terminer"
 
 #: inc/class-lp-strings.php:26
 #, php-format
 msgid "Do you want to complete the lesson \"%s\"?"
-msgstr ""
+msgstr "Terminer \"%s\"?"
 
 #: inc/class-lp-strings.php:25
 #, php-format
@@ -4276,7 +4280,7 @@ msgstr ""
 
 #: inc/custom-post-types/course.php:56
 msgid "Edit Course"
-msgstr ""
+msgstr "Edition"
 
 #: inc/custom-post-types/course.php:144
 msgid "Edit Course Tag"
@@ -4608,7 +4612,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/fields/materials.php:90
 msgid "Enter File Title"
-msgstr ""
+msgstr "Nom du fichier"
 
 #: inc/admin/views/meta-boxes/fields/materials.php:127
 msgid "Enter File URL"
@@ -4868,7 +4872,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:261
 msgid "External link"
-msgstr ""
+msgstr "Lien externe"
 
 #: inc/course/abstract-course.php:1372
 msgctxt "External Link button text"
@@ -4943,11 +4947,11 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:208
 msgid "Fake Students Enrolled"
-msgstr ""
+msgstr "Faux étudiants inscrits"
 
 #: inc/admin/views/meta-boxes/course/settings.php:149
 msgid "Fake students enrolled for the course."
-msgstr ""
+msgstr "Faux étudiants inscrits"
 
 #: config/settings/currencies.php:56
 msgid "Falkland Islands pound"
@@ -4987,17 +4991,17 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:252
 msgid "Featured list"
-msgstr ""
+msgstr "Liste avis"
 
 #: assets/src/apps/js/blocks/course-elements/course-feature-review/edit.js:9
 #: inc/TemplateHooks/Course/SingleCourseTemplate.php:701
 #: templates/single-course/featured-review.php:18
 msgid "Featured Review"
-msgstr ""
+msgstr "Avis"
 
 #: inc/admin/views/meta-boxes/course/settings.php:257
 msgid "Featured review"
-msgstr ""
+msgstr "Avis"
 
 #: assets/src/apps/js/blocks/course-elements/course-features/edit.js:10
 #: inc/TemplateHooks/Course/SingleCourseTemplate.php:1142
@@ -5021,7 +5025,7 @@ msgstr ""
 #: inc/rest-api/v1/frontend/class-lp-rest-material-controller.php:155
 #, php-format
 msgid "File \"%s\" title is not empty!"
-msgstr ""
+msgstr "Le nom du fichier \"%s\" ne peut être vide"
 
 #: inc/rest-api/v1/frontend/class-lp-rest-material-controller.php:160
 #, php-format
@@ -5068,7 +5072,7 @@ msgstr ""
 #: inc/admin/views/meta-boxes/fields/materials.php:88
 #: inc/admin/views/meta-boxes/fields/materials.php:144
 msgid "File Title"
-msgstr ""
+msgstr "Nom du fichier"
 
 #: config/settings/course.php:217
 msgid "File Type"
@@ -5155,25 +5159,25 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:247
 msgid "Finish button"
-msgstr ""
+msgstr "Bouton terminer"
 
 #: inc/TemplateHooks/UserItem/UserCourseTemplate.php:99
 msgid "Finish Course"
-msgstr ""
+msgstr "Terminer"
 
 #: templates/single-course/buttons/finish.php:15
 #: templates/single-course/buttons/finish.php:17
 msgid "Finish course"
-msgstr ""
+msgstr "Terminer"
 
 #: assets/js/dist/frontend/quiz.min.js:289
 #: assets/js/dist/frontend/quiz.min.js:116
 msgid "Finish Quiz"
-msgstr ""
+msgstr "Terminer"
 
 #: inc/quiz/class-lp-quiz.php:589
 msgid "Finish quiz"
-msgstr ""
+msgstr "Terminer"
 
 #: inc/admin/views/statistics/users.php:43
 #: inc/Models/UserItems/UserItemModel.php:520
@@ -5988,7 +5992,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/quiz/settings.php:49
 msgid "Instant Check"
-msgstr ""
+msgstr "Vérification instantanée"
 
 #: config/settings/gateway/offline-payment.php:33
 msgid "Instruction"
@@ -6590,12 +6594,12 @@ msgstr ""
 #: inc/admin/views/meta-boxes/course/settings.php:189
 #: inc/rest-api/v1/frontend/class-lp-rest-courses-controller.php:499
 msgid "Keep course progress"
-msgstr ""
+msgstr "Laisser tel quel"
 
 #: inc/admin/views/meta-boxes/course/settings.php:126
 msgid ""
 "Keep course progress: The course progress and results of student will remain."
-msgstr ""
+msgstr "Laisser tle quel, les progressions et les résultats seront maintenus"
 
 #: config/settings/currencies.php:83
 msgid "Kenyan shilling"
@@ -6968,8 +6972,8 @@ msgstr ""
 #: inc/TemplateHooks/Course/SingleCourseTemplate.php:559
 msgid "Lesson"
 msgid_plural "Lessons"
-msgstr[0] "Cours"
-msgstr[1] "Cours"
+msgstr[0] "Séquence"
+msgstr[1] "Séquences"
 
 #: inc/Models/UserItems/UserLessonModel.php:79
 msgid "Lesson is already completed."
@@ -6994,11 +6998,11 @@ msgstr ""
 #: inc/TemplateHooks/Course/SingleCourseOfflineTemplate.php:249
 #: inc/WPGDPR/ExportPersonalData.php:359 templates/widgets/course-info.php:25
 msgid "Lessons"
-msgstr "Cours"
+msgstr "Séquences"
 
 #: inc/TemplateHooks/Course/SingleCourseOfflineTemplate.php:326
 msgid "lessons"
-msgstr "cours"
+msgstr "Séquences"
 
 #: templates/single-course/sidebar/user-progress.php:49
 msgid "Lessons completed:"
@@ -7422,7 +7426,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:221
 msgid "Max student"
-msgstr ""
+msgstr "Max etudiant"
 
 #: config/settings/open-ai-admin.php:141
 msgid "Max Token"
@@ -7446,7 +7450,7 @@ msgstr ""
 #: inc/admin/views/meta-boxes/fields/materials.php:93
 #: inc/admin/views/meta-boxes/fields/materials.php:145
 msgid "Method"
-msgstr ""
+msgstr "Methode"
 
 #: config/settings/currencies.php:109
 msgid "Mexican peso"
@@ -7458,7 +7462,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/quiz/settings.php:59
 msgid "Minus for skip"
-msgstr ""
+msgstr "Points en moins en cas de saut"
 
 #: assets/js/dist/frontend/quiz.min.js:217
 msgid "Minus points"
@@ -7598,7 +7602,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/quiz/settings.php:54
 msgid "Negative Marking"
-msgstr ""
+msgstr "Notation négative"
 
 #: config/settings/currencies.php:116
 msgid "Nepalese rupee"
@@ -7623,7 +7627,7 @@ msgstr ""
 #: inc/TemplateHooks/Course/AdminEditCurriculumTemplate.php:481
 #, php-format
 msgid "New %s"
-msgstr ""
+msgstr "Ajouter %s"
 
 #: inc/class-lp-checkout.php:250
 msgid "New account email is existed"
@@ -7708,7 +7712,7 @@ msgstr ""
 #: inc/TemplateHooks/Admin/AI/AdminEditWithAITemplate.php:404
 #: inc/TemplateHooks/Admin/AI/AdminEditWithAITemplate.php:658
 msgid "Next"
-msgstr ""
+msgstr "Suivant"
 
 #: config/settings/currencies.php:114
 msgid "Nicaraguan c&oacute;rdoba"
@@ -8139,7 +8143,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:190
 msgid "Open popup"
-msgstr ""
+msgstr "Ouvrir popup"
 
 #: inc/admin/views/meta-boxes/course/settings.php:133
 msgid ""
@@ -8400,7 +8404,7 @@ msgstr ""
 #: inc/admin/views/quiz/pagination.php:18
 msgctxt "page-navigation"
 msgid "Next"
-msgstr ""
+msgstr "Suivant"
 
 #: inc/admin/views/course/pagination.php:18
 #: inc/admin/views/quiz/pagination.php:16
@@ -8505,7 +8509,7 @@ msgstr ""
 #: inc/user-item/class-lp-user-item-quiz.php:147
 #: inc/user/class-lp-profile.php:804
 msgid "Passed"
-msgstr ""
+msgstr "Passé"
 
 #: inc/rest-api/v1/frontend/class-lp-rest-profile-controller.php:268
 #: inc/WPGDPR/ExportPersonalData.php:176
@@ -8525,7 +8529,7 @@ msgstr ""
 #: assets/js/dist/frontend/quiz.min.js:24
 #: templates/single-course/sidebar/user-progress.php:90
 msgid "Passing grade"
-msgstr ""
+msgstr "Note de réussite"
 
 #: inc/TemplateHooks/UserItem/UserCourseTemplate.php:260
 msgid "Passing grade progress:"
@@ -8534,11 +8538,11 @@ msgstr "Niveau de progression requis"
 #: inc/admin/views/meta-boxes/course/settings.php:580
 #: inc/admin/views/meta-boxes/quiz/settings.php:35
 msgid "Passing Grade(%)"
-msgstr ""
+msgstr "Note de réussite(%)"
 
 #: assets/js/dist/frontend/quiz.min.js:25
 msgid "Passing grade:"
-msgstr ""
+msgstr "Note de réussite"
 
 #: config/profile-tabs.php:77
 #: inc/jwt/rest-api/version1/class-lp-rest-users-v1-controller.php:124
@@ -8949,7 +8953,7 @@ msgstr ""
 
 #: assets/js/dist/frontend/quiz.min.js:160
 msgid "Prev"
-msgstr ""
+msgstr "Précédent"
 
 #: inc/admin/views/meta-boxes/lesson/settings.php:29
 #: inc/custom-post-types/abstract.php:1143 inc/custom-post-types/lesson.php:148
@@ -8965,7 +8969,7 @@ msgstr ""
 #: inc/TemplateHooks/Admin/AI/AdminEditWithAITemplate.php:403
 #: inc/TemplateHooks/Admin/AI/AdminEditWithAITemplate.php:657
 msgid "Previous"
-msgstr ""
+msgstr "Précédent"
 
 #: assets/src/apps/js/blocks/course-filter-elements/course-price-filter/edit.js:9
 #: config/elementor/course/filter-course-el.php:40
@@ -9441,7 +9445,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:234
 msgid "Re-take Course"
-msgstr ""
+msgstr "Re-faire le cours"
 
 #: assets/src/apps/js/blocks/course-elements/course-button-read-more/edit.js:87
 #: inc/Gutenberg/Blocks/SingleCourseElements/CourseButtonReadMoreBlockType.php:108
@@ -9596,7 +9600,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:183
 msgid "Repurchase action"
-msgstr ""
+msgstr "Recommande action"
 
 #: inc/rest-api/v1/frontend/class-lp-rest-courses-controller.php:527
 msgid "Repurchase Options"
@@ -9648,12 +9652,12 @@ msgstr ""
 
 #: assets/js/dist/admin/pages/tools.min.js:118
 msgid "Reset Course Progress"
-msgstr ""
+msgstr "Re-initialiser"
 
 #: inc/admin/views/meta-boxes/course/settings.php:188
 #: inc/rest-api/v1/frontend/class-lp-rest-courses-controller.php:498
 msgid "Reset course progress"
-msgstr ""
+msgstr "Ré-initialiser"
 
 #: inc/admin/views/meta-boxes/course/settings.php:119
 msgid ""
@@ -9868,7 +9872,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/fields/materials.php:108
 msgid "Save field"
-msgstr ""
+msgstr "Enregistrer"
 
 #: inc/admin/sub-menus/class-lp-submenu-settings.php:64
 msgid "Save settings"
@@ -10098,11 +10102,11 @@ msgstr ""
 #: inc/Widgets/course-extra.php:40 inc/Widgets/course-info.php:37
 #: inc/Widgets/course-progress.php:34
 msgid "Select Course"
-msgstr ""
+msgstr "Choisir module"
 
 #: config/elementor/course/list-courses.php:50
 msgid "Select Courses"
-msgstr ""
+msgstr "Choisir module"
 
 #: inc/TemplateHooks/Admin/AI/AdminEditWithAITemplate.php:267
 msgid "Select how many title options the system will generate for you."
@@ -10279,7 +10283,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:157
 msgid "Set to 0 for the lifetime access."
-msgstr ""
+msgstr "Mettre à 0 pour mettre à l'infini"
 
 #: inc/TemplateHooks/Admin/AI/AdminCreateCourseAITemplate.php:236
 #: inc/TemplateHooks/Admin/AI/AdminEditCourseCurriculumWithAITemplate.php:316
@@ -10439,7 +10443,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/quiz/settings.php:96
 msgid "Show the correct answer"
-msgstr ""
+msgstr "Afficher la bonne réponse"
 
 #: inc/Widgets/featured-courses.php:38 inc/Widgets/popular-courses.php:34
 #: inc/Widgets/recent-courses.php:39
@@ -10555,7 +10559,7 @@ msgstr ""
 #: inc/admin/settings/class-lp-settings-permalink.php:51
 msgctxt "slug"
 msgid "courses"
-msgstr ""
+msgstr "modules"
 
 #: inc/class-lp-helper.php:489
 msgctxt "slug"
@@ -12734,7 +12738,7 @@ msgstr ""
 
 #: inc/lp-core-functions.php:701
 msgid "Week(s)"
-msgstr ""
+msgstr "Semaine(s)"
 
 #: inc/admin/class-lp-setup-wizard.php:230
 msgid "Welcome"
@@ -12756,7 +12760,7 @@ msgstr ""
 
 #: inc/admin/views/meta-boxes/course/settings.php:169
 msgid "When the duration expires, the course is blocked."
-msgstr ""
+msgstr "Cours expiré après la durée"
 
 #: inc/emails/guest/class-lp-email-processing-order-guest.php:23
 msgid ""
