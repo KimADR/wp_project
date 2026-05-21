@@ -93,6 +93,11 @@ get_header('learnpress');
         font-size: 13px;
       }
     }
+
+    .cat_title
+    {
+        font-style: italic;
+    }
     </style>
 <?php
 $slug = $_GET["categorie"];
@@ -145,6 +150,12 @@ foreach ($user_roles as $role) {
 
 $categorie = isset($_GET['categorie']) ? sanitize_text_field($_GET['categorie']) : '';
 
+$term = get_term_by('slug', $categorie, 'course_category');
+$categorie_title = '';
+
+if ($term && !is_wp_error($term)) {
+    $categorie_title =  $term->name;
+}
 $args = array(
     'post_type' => 'lp_course',
     'posts_per_page' => -1,
@@ -166,7 +177,7 @@ if ($query->have_posts()) {
     ?>
 
 <main>
-    <h1 class="title">Modules du bloc</h1>
+    <h1 class="title">Modules du bloc <span class="cat_title"><?php echo $categorie_title ?></span></h1>
     <div class="cards">
         <?php
             while ($query->have_posts()) {

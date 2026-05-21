@@ -17,6 +17,12 @@ setcookie(
     COOKIEPATH,
     COOKIE_DOMAIN
 );
+
+$term = get_term($_GET["categorie_id"]);
+$cat_name = '';
+if ($term && !is_wp_error($term)) {
+    $cat_name = $term->name;   // Fonctionne pour toutes taxonomies
+}
 ?>
 <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -96,13 +102,18 @@ setcookie(
         font-size: 13px;
       }
     }
+
+    .cat_title
+    {
+        font-style: italic;
+    }
     </style>
 	<ul class="breadcrumb">
       <li><a href="/categorie-parent/">Parcours</a></li>
       <li class="active"><a href="/categorie-parent/">Bloc</a></li>
     </ul>
     <main>
-        <h1 class="title">Blocs du parcours</h1>
+        <h1 class="title">Blocs du parcours <span class="cat_title"><?php echo $cat_name; ?></span></h1>
         <div class="cards">
             <?php
             $categories = get_terms($args);
